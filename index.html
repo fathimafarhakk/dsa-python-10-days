@@ -25,7 +25,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:72px;scroll-behavior:smooth;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Lexend,system-ui,sans-serif;overflow-x:clip}
 a{color:light-dark(#1c64a8,#8cc4ff)}
 h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
@@ -75,7 +75,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
 .goals{margin:18px 0 0;padding-left:20px}
 .goals li{margin:2px 0}
 .links{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
-.links .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto}
+.links .scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto}
 .links a{flex:none;text-decoration:none;font-size:14.5px;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .links a:hover{border-color:var(--blue)}
 @media(min-width:900px){.links{position:sticky;top:0}}
@@ -104,6 +104,7 @@ code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:
 .ed button.ghost{background:#24365a;color:#dce6f7}
 .ed button:focus-visible,.links a:focus-visible,.pager a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .ed pre{margin:0;padding:14px 16px;overflow-x:auto;color:#e6edf7;font:14.5px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4}
+.ed pre .ln{display:block;min-height:1.6em}
 .ed pre .k{color:#ffd43b}.ed pre .s{color:#a5e8a0}.ed pre .n{color:#ffb38a}.ed pre .c{color:#8fa3c2;font-style:italic}.ed pre .f{color:#8cc4ff}
 .ed.hide .c.out{color:transparent;text-shadow:0 0 8px #8fa3c2;user-select:none}
 .tbl{overflow-x:auto;margin:16px 0}
@@ -131,7 +132,7 @@ ul.dots li{margin:4px 0}
 .end strong{font-size:clamp(22px,3vw,30px);letter-spacing:.06em;color:var(--yel)}
 footer{padding:18px max(5vw,16px);font-size:14px;color:var(--soft);text-align:center}
 @media(max-width:900px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.track{grid-template-columns:minmax(0,1fr);gap:4px}.stop{padding:0 0 18px 60px}.stop::before{top:0;bottom:-4px;left:18px;right:auto;width:6px;height:auto}.dot{top:0}.legend{grid-template-columns:minmax(0,1fr)}.dayhead{grid-template-columns:minmax(0,1fr)}.big{font-size:64px}table{font-size:13.5px}th,td{padding:6px 8px}.ed pre{font-size:13px}}
+@media(max-width:600px){.track{grid-template-columns:minmax(0,1fr);gap:4px}.stop{padding:0 0 18px 60px}.stop::before{top:0;bottom:-4px;left:18px;right:auto;width:6px;height:auto}.dot{top:0}.legend{grid-template-columns:minmax(0,1fr)}.dayhead{grid-template-columns:minmax(0,1fr)}.big{font-size:64px}table{font-size:13.5px}th,td{padding:6px 8px}.ed pre{font-size:13px;padding:12px}.ed pre.py{white-space:pre-wrap;overflow-wrap:anywhere}.ed pre.py .ln{padding-left:3ch;text-indent:-3ch}.ed header{flex-wrap:wrap}.ed header i::before{margin-right:34px}.links .scroll{padding-block:8px}.pager a{min-width:0;flex:1 1 100%}.more a{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stop a.card{transition:none}}
 </style>
 </head>
@@ -474,8 +475,8 @@ print(b)      # [1, 2, 3]</pre></div></div>
         if (KW.has(word)) return `<span class="k">${word}</span>`;
         return word;
       });
-      return codePart + (comment ? `<span class="c out">${comment}</span>` : '');
-    }).join('\n');
+      return `<span class="ln">${codePart}${comment ? `<span class="c out">${comment}</span>` : ''}</span>`;
+    }).join('');
   }
 
   function enhanceCode(root) {
@@ -487,7 +488,7 @@ print(b)      # [1, 2, 3]</pre></div></div>
       ed.className = 'ed' + (predict ? ' hide' : '');
       ed.innerHTML = `<header><i></i>${esc(title)}<span>${predict ? '<button type="button" class="ghost" data-act="show">Show output</button>' : ''}<button type="button" data-act="copy">Copy</button></span></header>`;
       const out = document.createElement('pre');
-      out.innerHTML = title === 'Python' ? highlight(pre.innerHTML) : pre.innerHTML;
+      if (title === 'Python') { out.className = 'py'; out.innerHTML = highlight(pre.innerHTML); } else out.innerHTML = pre.innerHTML;
       ed.appendChild(out);
       ed.dataset.raw = raw;
       pre.replaceWith(ed);
