@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<!--
+  HOW TO ADD A NEW DAY (e.g. Day 02)
+  1. In the DAYS list near the bottom of this file, set the day's title, topics and ready:true.
+  2. Copy the whole <template id="day-01"> ... </template> block, paste it below,
+     rename it to id="day-02" and replace the content.
+  That's it: the home page, the course track and the Previous/Next buttons update by themselves.
+  Each day has its own link: index.html#day-02
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA with Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: friendly, clear, made for first-time programmers
+   IDEA a course route map: ten stations on one line, the class rides it a day at a time
+   PICTURE the 10-day track on the home page; on each day, a dark code editor panel per example
+   COLOUR Python blue #3776ab ground, Python yellow #ffd43b accent, white paper, ink #14213d
+   TYPE Lexend (built for reading) + JetBrains Mono for code
+   LAYOUT home: title band, full-width track, then how-to + resources; day: header band, section links, one reading column with wide code */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14213d,#e7ecf5);--soft:light-dark(#5b6478,#9aa6bd);--line:light-dark(#e3e8f0,#26324a);--panel:light-dark(#f5f8fc,#172238);--blue:#3776ab;--deep:light-dark(#1f4e7a,#0b2540);--yel:#ffd43b;--code:#14213d;--prob:light-dark(#fff4e5,#33240f);--probE:#e8590c;--idea:light-dark(#e8f1fb,#13294a);--ideaE:#3776ab;--warn:light-dark(#fdecec,#3a1717);--warnE:#d6336c;--try:light-dark(#f3edfd,#2a1f45);--tryE:#7048e8;--dsa:light-dark(#e9f8ef,#12301f);--dsaE:#2b8a3e;--deep2:light-dark(#f1f3f5,#1c2433);--deepE:#868e96}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Lexend,system-ui,sans-serif;overflow-x:clip}
+a{color:light-dark(#1c64a8,#8cc4ff)}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.read{max-width:820px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.top a{color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue) 50%,var(--yel) 50%);border:2px solid #fff;flex:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--deep);color:#fff}
+.nav a{color:#fff;text-decoration:none}
+.pill{font-size:14px;padding:4px 12px;border-radius:99px;background:var(--yel);color:#14213d;font-weight:600;white-space:nowrap}
+.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:640px;margin:14px 0 0;opacity:.92}
+.meter{margin-top:22px;max-width:420px}
+.meter div{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--yel);border-radius:99px}
+.meter span{font-size:14px;opacity:.9}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 14px;position:relative}
+.stop{position:relative;padding-top:58px}
+.stop::before{content:"";position:absolute;top:20px;left:-7px;right:-7px;height:6px;background:var(--line)}
+.stop.ready::before{background:var(--yel)}
+.dot{position:absolute;top:2px;left:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:4px solid var(--line);color:var(--soft);z-index:1}
+.ready .dot{background:var(--blue);border-color:var(--yel);color:#fff}
+.stop h3{font-size:17px;font-weight:600;margin-top:4px}
+.stop small{color:var(--soft);font-size:13.5px;display:block}
+.stop a.card{display:block;text-decoration:none;color:inherit;border-radius:12px;padding:10px 12px;margin:-10px -12px;transition:background .15s}
+.stop a.card:hover,.stop a.card:focus-visible{background:var(--panel)}
+.stop .go{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--blue)}
+.locked{opacity:.75}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.box h2{font-size:22px;margin-bottom:10px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:0;margin:0;list-style:none;font-size:15px}
+.legend li{display:flex;gap:8px;align-items:baseline}
+.tag{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;white-space:nowrap;color:#fff}
+.t-prob{background:var(--probE)}.t-idea{background:var(--ideaE)}.t-warn{background:var(--warnE)}.t-try{background:var(--tryE)}.t-dsa{background:var(--dsaE)}.t-deep{background:var(--deepE)}
+.res{list-style:none;margin:0;padding:0}
+.res li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.res li:last-child{border:0}
+.res span{color:var(--soft);font-size:14.5px}
+.dayhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center}
+.big{font-size:clamp(64px,12vw,128px);font-weight:700;line-height:.9;color:var(--yel)}
+.dayhead h1{font-size:clamp(32px,5vw,50px)}
+.dayhead p{margin:10px 0 0;font-size:18px;opacity:.92}
+.goals{margin:18px 0 0;padding-left:20px}
+.goals li{margin:2px 0}
+.links{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.links .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto}
+.links a{flex:none;text-decoration:none;font-size:14.5px;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.links a:hover{border-color:var(--blue)}
+@media(min-width:900px){.links{position:sticky;top:0}}
+.part{padding-block:clamp(26px,4vw,48px);border-bottom:1px solid var(--line)}
+.part>.read>h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.kicker{display:inline-block;font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 18px;font-size:17px}
+h3{font-size:21px;margin:26px 0 10px}
+p{margin:0 0 14px}
+.call{border-radius:12px;padding:14px 18px;margin:18px 0;border-left:6px solid}
+.call>b:first-child{display:block;font-size:13.5px;margin-bottom:4px}
+.call p:last-child{margin:0}
+.c-prob{background:var(--prob);border-color:var(--probE)}.c-prob>b:first-child{color:var(--probE)}
+.c-idea{background:var(--idea);border-color:var(--ideaE)}.c-idea>b:first-child{color:var(--ideaE)}
+.c-warn{background:var(--warn);border-color:var(--warnE)}.c-warn>b:first-child{color:var(--warnE)}
+.c-try{background:var(--try);border-color:var(--tryE)}.c-try>b:first-child{color:var(--tryE)}
+.c-dsa{background:var(--dsa);border-color:var(--dsaE)}.c-dsa>b:first-child{color:var(--dsaE)}
+.c-deep{background:var(--deep2);border-color:var(--deepE)}.c-deep>b:first-child{color:var(--soft)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.ed{background:var(--code);border-radius:12px;margin:16px 0;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.ed header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#0d1730;color:#9fb0cc;font-size:13px}
+.ed header i{display:inline-flex;gap:6px}
+.ed header i::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 #febc2e,32px 0 #28c840;margin-right:40px}
+.ed header span{display:flex;gap:6px}
+.ed button{font:600 13px Lexend,sans-serif;color:#14213d;background:var(--yel);border:0;border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.ed button.ghost{background:#24365a;color:#dce6f7}
+.ed button:focus-visible,.links a:focus-visible,.pager a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ed pre{margin:0;padding:14px 16px;overflow-x:auto;color:#e6edf7;font:14.5px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4}
+.ed pre .k{color:#ffd43b}.ed pre .s{color:#a5e8a0}.ed pre .n{color:#ffb38a}.ed pre .c{color:#8fa3c2;font-style:italic}.ed pre .f{color:#8cc4ff}
+.ed.hide .c.out{color:transparent;text-shadow:0 0 8px #8fa3c2;user-select:none}
+.tbl{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:var(--blue);color:#fff;text-align:left;font-weight:600;padding:8px 12px}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--panel)}
+ul.dots{padding-left:22px;margin:0 0 14px}
+ul.dots li{margin:4px 0}
+.more{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px dashed var(--line);font-size:15px}
+.more b{margin-right:4px}
+.more a{text-decoration:none;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.more a small{color:var(--soft)}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ch>span{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:700}
+.ch h3{margin:0 0 4px;font-size:18px}
+.lvl{color:#e8a200;font-size:14px;margin-left:6px;white-space:nowrap}
+.check{list-style:none;padding:0;margin:0}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--blue);flex:none}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager a{display:block;text-decoration:none;padding:14px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);min-width:200px}
+.pager a small{display:block;color:var(--soft)}
+.end{background:var(--deep);color:#fff;text-align:center}
+.end strong{font-size:clamp(22px,3vw,30px);letter-spacing:.06em;color:var(--yel)}
+footer{padding:18px max(5vw,16px);font-size:14px;color:var(--soft);text-align:center}
+@media(max-width:900px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.track{grid-template-columns:minmax(0,1fr);gap:4px}.stop{padding:0 0 18px 60px}.stop::before{top:0;bottom:-4px;left:18px;right:auto;width:6px;height:auto}.dot{top:0}.legend{grid-template-columns:minmax(0,1fr)}.dayhead{grid-template-columns:minmax(0,1fr)}.big{font-size:64px}table{font-size:13.5px}th,td{padding:6px 8px}.ed pre{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stop a.card{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="#home"><i></i>DSA with Python</a><span class="pill" id="navpill">Beginner track</span></nav>
+<main id="app"><p class="band">Loading…</p></main>
+<footer>DSA with Python · 10-day beginner course · Think. Code. Analyse. Optimise.</footer>
+
+<!-- ===================== HOME ===================== -->
+<template id="home">
+  <section class="band top hero">
+    <div class="wrap">
+      <h1>DSA with Python</h1>
+      <p>A 10-day beginner course. One new day each class: read it, run every example, then try the challenges on your own.</p>
+      <div class="meter"><div><b id="meterbar"></b></div><span id="metertxt"></span></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2 style="font-size:28px;margin-bottom:24px">Course track</h2>
+      <ol class="track" id="track"></ol>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap grid2">
+      <div class="box">
+        <h2>How to use each day</h2>
+        <p><b>Golden rule:</b> predict the output first, then run the code. Code blocks hide their answers until you press <b>Show output</b>.</p>
+        <ul class="legend">
+          <li><span class="tag t-prob">Problem</span> think before reading</li>
+          <li><span class="tag t-idea">Key idea</span> the thing to remember</li>
+          <li><span class="tag t-warn">Common mistake</span> traps to avoid</li>
+          <li><span class="tag t-try">Try it</span> type, run, change</li>
+          <li><span class="tag t-dsa">DSA link</span> why it matters later</li>
+          <li><span class="tag t-deep">Going deeper</span> optional, skip at first</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Beginner resources</h2>
+        <ul class="res">
+          <li><a href="https://www.w3schools.com/python/">W3Schools Python Tutorial</a><span>short lessons + Try it editor</span></li>
+          <li><a href="https://www.w3schools.com/python/python_exercises.asp">W3Schools Exercises</a><span>quick practice per topic</span></li>
+          <li><a href="https://pythontutor.com/visualize.html">Python Tutor</a><span>see your code's memory as pictures</span></li>
+          <li><a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a><span>run Python with no setup</span></li>
+          <li><a href="https://docs.python.org/3/tutorial/">Official Python Tutorial</a><span>the source of truth</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- ===================== DAY 01 ===================== -->
+<template id="day-01">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">01</div>
+      <div>
+        <h1>Data, Memory &amp; Operators</h1>
+        <p>How Python stores your data, and how to use operators to solve problems.</p>
+        <ul class="goals">
+          <li>Explain how text and numbers become bits and bytes</li>
+          <li>Understand that names point to objects (and why that surprises people)</li>
+          <li>Avoid traps with floats, <code style="background:#fff2;color:#fff;border-color:#fff4">input()</code> and integer size</li>
+          <li>Use <code style="background:#fff2;color:#fff;border-color:#fff4">%</code>, <code style="background:#fff2;color:#fff;border-color:#fff4">//</code> and bitwise operators as tools</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Running code</a><a href="#p2">2 · Bits &amp; text</a><a href="#p3">3 · Names &amp; objects</a><a href="#p4">4 · Numbers &amp; input</a><a href="#p5">5 · Operators</a><a href="#p6">6 · Bitwise</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Review</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>How Python runs your code</h2>
+    <p class="sub">Same symbol, different meaning: types decide what happens.</p>
+    <div class="call c-prob"><b>Problem</b><p>A coding platform receives a student <b>ID</b> as text, a <b>score</b> as a number, and a <b>name</b> that may use any language. It must add a bonus to the score, keep the ID exactly as given, and store the name correctly. Why can the computer add two scores but <b>join</b> two IDs?</p></div>
+<pre data-code data-predict>student_id = "007"
+score = 40
+bonus = 10
+name = "Asha"
+
+print(student_id + "1")   # 0071  (text + text = joined)
+print(score + bonus)      # 50    (number + number = added)</pre>
+    <div class="call c-idea"><b>Key idea</b><p>The same <code>+</code> symbol does different jobs depending on the <b>type</b> of the values. A student ID is <b>text, not a quantity</b>: converting <code>"007"</code> to <code>int</code> gives <code>7</code> and the leading zeros are lost. Choosing the right type is part of solving the problem.</p></div>
+    <h3>From your code to the computer</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>What happens</th></tr>
+      <tr><td>1. Source code</td><td>The <code>.py</code> file you write.</td></tr>
+      <tr><td>2. Syntax tree</td><td>Python checks the grammar and builds a tree of your code.</td></tr>
+      <tr><td>3. Bytecode</td><td>The tree becomes small, simple instructions.</td></tr>
+      <tr><td>4. Interpreter</td><td>CPython runs those instructions one by one, using objects in memory.</td></tr>
+      <tr><td>5. Hardware</td><td>The CPU does the real work with machine instructions. Bytecode is not machine code.</td></tr>
+    </table></div>
+<pre data-code>import dis
+
+def add(a, b):
+    return a + b
+
+dis.dis(add)   # shows the bytecode instructions</pre>
+    <div class="call c-try"><b>Try it</b><p>Run the code above. Loading <code>a</code> and <code>b</code> and adding them are separate steps. Exact instruction names change between Python versions.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>One line of code is not always one step of work. <code>total = sum(big_list)</code> is one line, but it touches every item. That is where time complexity begins.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_datatypes.asp">Data Types <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_variables.asp">Variables <small>W3Schools</small></a><a href="https://docs.python.org/3/library/dis.html">dis module <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>How information becomes bits</h2>
+    <p class="sub">Everything in memory is just 0s and 1s.</p>
+    <div class="call c-prob"><b>Problem</b><p>Memory can only store numbers. So how can we store a name like “Asha”?</p></div>
+    <ul class="dots"><li>A <b>bit</b> is a single 0 or 1. A <b>byte</b> is 8 bits.</li><li>Binary uses powers of two: <b>13 = 8 + 4 + 1 = 1101</b>, or <code>00001101</code> as one byte.</li></ul>
+    <div class="tbl"><table><tr><th>Power of 2</th><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr><tr><td>13 in binary</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td><td><b>1</b></td></tr></table></div>
+    <h3>Characters are numbers too</h3>
+    <div class="tbl"><table><tr><th>Character</th><th>Code point</th><th>Binary (one byte)</th></tr><tr><td>A</td><td>65</td><td>01000001</td></tr><tr><td>s</td><td>115</td><td>01110011</td></tr><tr><td>h</td><td>104</td><td>01101000</td></tr><tr><td>a</td><td>97</td><td>01100001</td></tr></table></div>
+    <div class="call c-idea"><b>Key idea</b><p><b>ASCII</b> numbers a small set of English characters. <b>Unicode</b> gives a code point to characters from almost every language: Malayalam, Arabic, emoji and more. <b>UTF-8</b> turns code points into bytes: English letters use 1 byte, other characters 2 to 4.</p></div>
+<pre data-code data-predict>name = "Asha"
+print(ord("A"))                    # 65
+print(format(ord("A"), "08b"))     # 01000001
+print(name.encode("utf-8"))        # b'Asha'
+
+print(len("é"))                    # 1  character
+print(len("é".encode("utf-8")))    # 2  bytes</pre>
+    <h3>Does a 4-letter string use 4 bytes?</h3>
+<pre data-code data-predict>import sys
+print(len(name))                   # 4  characters
+print(len(name.encode("utf-8")))   # 4  bytes of text
+print(sys.getsizeof(name))         # much bigger, e.g. 53</pre>
+    <p>The text is 4 bytes, but a Python string is an <b>object</b> that also stores extra information such as its type and length.</p>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>CPython stores strings in its own flexible format, not necessarily UTF-8. <code>sys.getsizeof</code> reports only the object itself (a shallow size), not everything it points to. Numbers vary by Python version.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Characters are not bytes, which matters in text problems. Small per-object overhead adds up when you store millions of values.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Compare the character count, UTF-8 byte count and <code>getsizeof</code> of an English name, a Malayalam name like <code>"അമ്മ"</code> and an emoji. What do you notice?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_strings.asp">Strings <small>W3Schools</small></a><a href="https://www.w3schools.com/python/ref_func_ord.asp">ord() <small>W3Schools</small></a><a href="https://www.w3schools.com/python/ref_string_encode.asp">encode() <small>W3Schools</small></a><a href="https://docs.python.org/3/howto/unicode.html">Unicode HOWTO <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Names, objects and dynamic typing</h2>
+    <p class="sub">A variable is a label, not a box.</p>
+    <div class="call c-prob"><b>Problem</b><p>Why does changing one variable <b>sometimes</b> change another one too?</p></div>
+<pre data-code data-predict>a = 10
+b = a
+a = 20
+print(b)    # 10, b did not change</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>name</b> is a label that points to an <b>object</b>. <code>b = a</code> makes <code>b</code> point to the same object as <code>a</code>. Then <code>a = 20</code> moves only the label <code>a</code>; <code>b</code> still points to <code>10</code>.</p></div>
+<pre data-code data-title="Memory picture">Before:  a ──┐
+             ├──>  10
+         b ──┘
+
+After:   a ─────>  20
+         b ─────>  10</pre>
+    <h3>Dynamic typing</h3>
+<pre data-code data-predict>x = 10
+print(type(x))   # &lt;class 'int'&gt;
+x = "hello"
+print(type(x))   # &lt;class 'str'&gt;</pre>
+    <p>The <b>object</b> has a type; the <b>name</b> does not. In C you write <code>int x;</code> and <code>x</code> holds only integers. In Python one name can point to an int now and a string later. Python still checks types while running: <code>10 + "20"</code> raises <b>TypeError</b>. Type hints like <code>x: int = 5</code> are not enforced at runtime.</p>
+    <h3>The mutable object trap</h3>
+<pre data-code data-predict>a = [10, 20, 30]
+b = a              # b points to the SAME list
+a[0] = 100
+print(b)           # [100, 20, 30]
+
+c = a.copy()       # c is a NEW list
+a[0] = 200
+print(c)           # [100, 20, 30]</pre>
+    <div class="tbl"><table><tr><th>Mutable (changes in place)</th><th>Immutable (cannot change)</th></tr><tr><td><code>list</code>, <code>dict</code>, <code>set</code></td><td><code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>, <code>bool</code></td></tr></table></div>
+    <div class="call c-warn"><b>Common mistake</b><p><code>==</code> checks if values are <b>equal</b>; <code>is</code> checks if two names point to the <b>same object</b>. Use <code>==</code> for numbers and strings. <code>.copy()</code> is a <b>shallow</b> copy: nested lists inside are still shared, and a tuple can contain mutable objects.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Paste the list example into <a href="https://pythontutor.com/visualize.html">Python Tutor</a> and press Visualize. You will see the arrows.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Accidental sharing (aliasing) can break arrays, matrices and backtracking answers. References explain in-place algorithms and the cost of copying.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_variables.asp">Variables <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_lists_copy.asp">Copy a list <small>W3Schools</small></a><a href="https://docs.python.org/3/reference/datamodel.html">Data model <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Numbers, precision and input</h2>
+    <p class="sub">Big integers, tricky floats, and reading input safely.</p>
+    <div class="call c-prob"><b>Problem</b><p>In C or Java an <code>int</code> usually stops at about 2.1 billion. What happens in Python?</p></div>
+<pre data-code>import sys
+for n in (10, 2**100, 2**1000):
+    print(n.bit_length(), sys.getsizeof(n))</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A 32-bit integer ranges from −2³¹ to 2³¹ − 1. Python integers have <b>no fixed limit</b>; they grow until memory runs out. Bigger integers cost more memory and more time, so arithmetic is not always instant.</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>CPython stores big integers as several internal “digits”, commonly 30 bits each, which is why <code>getsizeof</code> grows with the number.</p></div>
+    <h3>Why does a payment check fail?</h3>
+<pre data-code data-predict>print(0.1 + 0.2)          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)   # False
+
+import math
+print(math.isclose(0.1 + 0.2, 0.3))     # True
+
+from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2"))  # 0.3</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Floats are stored in binary (IEEE 754, 64-bit). Just as 1/3 never ends in decimal, 0.1 never ends in binary, so it is rounded. Compare floats with <code>math.isclose()</code>. For money, store paise or cents as integers, or use <code>Decimal("0.1")</code> built from a string.</p></div>
+    <h3>Input is always text</h3>
+<pre data-code>a, b = map(int, input().split())
+print(f"Sum = {a + b}")
+# Input:  10 20
+# Output: Sum = 30</pre>
+    <div class="tbl"><table><tr><th>Piece</th><th>What it does</th></tr><tr><td><code>input()</code></td><td>reads one line as a string: <code>"10 20"</code></td></tr><tr><td><code>.split()</code></td><td>splits on spaces: <code>["10", "20"]</code></td></tr><tr><td><code>map(int, ...)</code></td><td>converts each piece to an integer</td></tr><tr><td><code>a, b = ...</code></td><td>unpacks the two results</td></tr></table></div>
+    <div class="call c-warn"><b>Common mistake</b><p>This pattern assumes exactly two valid integers. <code>int(7.9)</code> gives <code>7</code> (cuts toward zero) but <code>int("7.9")</code> raises <b>ValueError</b>. <code>bool("False")</code> is <b>True</b>, because any non-empty string is truthy.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Pick types from the problem's constraints, keep exact values when they matter, and keep input parsing separate from your algorithm.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_numbers.asp">Numbers <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_casting.asp">Casting <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_user_input.asp">User input <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_booleans.asp">Booleans <small>W3Schools</small></a><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Float issues <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Operators as problem-solving tools</h2>
+    <p class="sub"><code>%</code> and <code>//</code> are your best friends for digit problems.</p>
+    <div class="call c-prob"><b>Problem</b><p>Reverse the digits of <b>583</b> to get <b>385</b>, without converting it to a string.</p></div>
+<pre data-code data-predict>n = 583
+last   = n % 10         # 3
+middle = n // 10 % 10   # 8
+first  = n // 100       # 5
+print(last*100 + middle*10 + first)   # 385</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>n % 10</code> gives the last digit; <code>n // 10</code> removes it. For any non-zero <code>d</code>: <b>n = (n // d) × d + n % d</b>.</p></div>
+    <div class="call c-warn"><b>Common mistake</b><p><code>//</code> rounds <b>down</b> toward −∞, not toward zero: <code>-7 // 3</code> is <b>−3</b> and <code>-7 % 3</code> is <b>2</b>. Watch out with negative inputs.</p></div>
+    <h3>Operator cheat sheet</h3>
+    <div class="tbl"><table><tr><th>Operator</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td><code>+ - * /</code></td><td>Arithmetic</td><td><code>7 / 2</code> → <code>3.5</code></td></tr>
+      <tr><td><code>// % **</code></td><td>Floor division, remainder, power</td><td><code>7 % 2</code> → <code>1</code></td></tr>
+      <tr><td><code>== != &lt; &lt;= &gt; &gt;=</code></td><td>Compare values</td><td><code>7 &gt;= 2</code> → <code>True</code></td></tr>
+      <tr><td><code>+= -= *= //= %=</code></td><td>Update a variable</td><td><code>x += 1</code></td></tr>
+      <tr><td><code>and or not</code></td><td>Boolean logic</td><td><code>not True</code> → <code>False</code></td></tr>
+    </table></div>
+    <p><code>=</code> assigns; <code>==</code> compares. On a list, <code>+=</code> changes the same list in place (remember Part 3).</p>
+    <h3>Predict before you run</h3>
+<pre data-code data-predict>print(2 + 3 * 4)      # 14
+print((2 + 3) * 4)    # 20
+print(2 ** 3 ** 2)    # 512, right to left: 3**2 first
+print(-2 ** 2)        # -4, ** happens before the minus</pre>
+    <div class="tbl"><table><tr><th>Priority</th><th>Operators, high to low</th></tr>
+      <tr><td>1</td><td><code>( )</code> parentheses</td></tr><tr><td>2</td><td><code>**</code> power (right-to-left)</td></tr><tr><td>3</td><td>unary <code>+x -x ~x</code></td></tr><tr><td>4</td><td><code>* / // %</code></td></tr><tr><td>5</td><td><code>+ -</code></td></tr><tr><td>6</td><td>shifts <code>&lt;&lt; &gt;&gt;</code>, then <code>&amp;</code>, <code>^</code>, <code>|</code></td></tr><tr><td>7</td><td>comparisons <code>== &lt; &gt;</code> …</td></tr><tr><td>8</td><td><code>not</code>, then <code>and</code>, then <code>or</code></td></tr>
+    </table></div>
+    <div class="call c-try"><b>Try it</b><p>Convert <b>3675 seconds</b> into hours, minutes and seconds using only <code>//</code> and <code>%</code>. Expected: 1 h 1 min 15 s.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Digit problems, circular indexes (<code>i % n</code>), divisibility, counters and maths shortcuts all use these.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators.asp">Operators <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_operators_precedence.asp">Precedence <small>W3Schools</small></a><a href="https://www.programiz.com/python-programming/operators">Operators <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Bitwise thinking</h2>
+    <p class="sub">Working directly with the 0s and 1s.</p>
+    <div class="call c-prob"><b>Problem</b><p>Every number appears <b>twice</b> except one: <code>6, 3, 6, 9, 3</code>. Find the lonely number without counting. (It's 9.)</p></div>
+    <div class="tbl"><table><tr><th>Operation</th><th>Example</th><th>Result</th><th>Rule</th></tr>
+      <tr><td>AND <code>&amp;</code></td><td><code>0101 &amp; 0011</code></td><td><code>0001</code></td><td>1 only if both are 1</td></tr>
+      <tr><td>OR <code>|</code></td><td><code>0101 | 0011</code></td><td><code>0111</code></td><td>1 if either is 1</td></tr>
+      <tr><td>XOR <code>^</code></td><td><code>0101 ^ 0011</code></td><td><code>0110</code></td><td>1 if they differ</td></tr>
+      <tr><td>Left shift <code>&lt;&lt;</code></td><td><code>0101 &lt;&lt; 1</code></td><td><code>1010</code></td><td>multiply by 2</td></tr>
+      <tr><td>Right shift <code>&gt;&gt;</code></td><td><code>0101 &gt;&gt; 1</code></td><td><code>0010</code></td><td>floor-divide by 2</td></tr>
+    </table></div>
+<pre data-code data-predict>print(6 ^ 3 ^ 6 ^ 9 ^ 3)   # 9, pairs cancel out
+print(13 &amp; 1)              # 1, odd
+print(12 &amp; 1)              # 0, even
+print(5 &lt;&lt; 1)              # 10
+print(~5)                  # -6, because ~x == -x - 1</pre>
+    <div class="call c-idea"><b>Key idea</b><p>XOR: <b>x ^ x = 0</b>, <b>x ^ 0 = x</b>, and order doesn't matter, so pairs cancel and only the lonely number survives. <code>n &amp; 1</code> reads the last bit: 1 is odd, 0 is even. <code>x &lt;&lt; k</code> is x × 2ᵏ and <code>x &gt;&gt; k</code> is x // 2ᵏ.</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Python treats integers as if they had infinitely many sign bits (two's complement), which is why <code>~5 == -6</code>. The XOR trick works only when every other number appears exactly twice.</p></div>
+    <h3>Swap two values</h3>
+<pre data-code data-predict>a, b = 10, 20
+a, b = b, a
+print(a, b)   # 20 10</pre>
+    <p>Python evaluates the right side first, then assigns. XOR swapping also works for integers, but unpacking is clearer and works for any type. Don't assume a trick is faster without measuring.</p>
+    <div class="call c-try"><b>Try it</b><p>For positive <code>n</code>, <code>n &amp; (n - 1)</code> clears the lowest 1-bit. Try it on 12 (<code>1100</code>). Can you explain why?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Odd/even checks, flags, generating all subsets with bitmasks, and XOR cancellation tricks in interviews.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators_bitwise.asp">Bitwise operators <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_tuples_unpack.asp">Unpack tuples <small>W3Schools</small></a><a href="https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types">Bitwise ops <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">Predict, code, test edge cases, then explain in a sentence or two. No time limit.</p>
+    <div class="ch"><span>1</span><div><h3>Encoding detective <span class="lvl">★☆☆</span></h3><p>Read one character. Print its Unicode code point, binary form and UTF-8 bytes. Test <code>A</code>, <code>é</code> and an emoji.</p></div></div>
+    <div class="ch"><span>2</span><div><h3>Memory investigator <span class="lvl">★★☆</span></h3><p>Compare <code>sys.getsizeof</code> for small and large integers, strings and lists. Why isn't the reported size always the total memory used?</p></div></div>
+    <div class="ch"><span>3</span><div><h3>Swap comparison <span class="lvl">★☆☆</span></h3><p>Swap two integers with a temporary variable, with unpacking, and with XOR. Test equal and negative values. Which would you choose, and why?</p></div></div>
+    <div class="ch"><span>4</span><div><h3>Reverse three digits <span class="lvl">★☆☆</span></h3><p>Given 100 ≤ n ≤ 999, reverse the digits with arithmetic only: <code>583 → 385</code>, <code>120 → 21</code>. Why does the leading zero disappear?</p></div></div>
+    <div class="ch"><span>5</span><div><h3>Parity without modulo <span class="lvl">★☆☆</span></h3><p>Return whether an integer is odd using a bitwise operator. Test <code>0</code>, <code>1</code>, <code>-3</code> and <code>-4</code>.</p></div></div>
+    <div class="ch"><span>6</span><div><h3>Precision detective <span class="lvl">★★☆</span></h3><p>Explain why <code>0.1 + 0.2 == 0.3</code> is False. Show an approximate comparison and exact decimal arithmetic.</p></div></div>
+    <div class="ch"><span>7</span><div><h3>Reference trap <span class="lvl">★★☆</span></h3><p>Predict both outputs before running, then explain the difference between <b>reassignment</b> and <b>mutation</b>.</p>
+<pre data-code data-predict>a = [1, 2]
+b = a
+a += [3]
+print(b)      # [1, 2, 3]
+a = [9]
+print(b)      # [1, 2, 3]</pre></div></div>
+    <div class="call c-deep"><b>Stretch challenge ★★★</b><p>With bitwise operations, check whether a positive integer <code>n</code> is a <b>power of two</b>. Test 1, 2, 3, 8 and 12. How should you handle 0? Hint: look back at <code>n &amp; (n - 1)</code>.</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Review and reflection</h2>
+    <p class="sub">Can you explain each answer to a friend?</p>
+    <h3>Interview-style questions</h3>
+    <ul class="dots">
+      <li>Why doesn't Python need you to declare variable types?</li>
+      <li>What is the difference between a name, an object and its representation?</li>
+      <li>Why can a string take more memory than its encoded bytes?</li>
+      <li>Why is a Python integer not limited to 32 bits?</li>
+      <li>When is <code>==</code> a bad way to compare calculated floats?</li>
+      <li>Why does aliasing matter in an in-place algorithm?</li>
+      <li>How can <code>%</code>, <code>//</code> and <code>^</code> simplify a problem?</li>
+      <li>Why is a shorter program not always a faster one?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-01">
+      <li><label><input type="checkbox">Solutions to all 7 challenges, with sample inputs and outputs</label></li>
+      <li><label><input type="checkbox">At least one edge case tested for each coding task</label></li>
+      <li><label><input type="checkbox">A short explanation of the logic behind each solution</label></li>
+      <li><label><input type="checkbox">Notes on anything surprising from the memory and precision experiments</label></li>
+      <li><label><input type="checkbox">A GitHub folder named <code>day-01</code> with a <code>README.md</code> of what you discovered</label></li>
+    </ul>
+    <div class="call c-deep"><b>Note</b><p>Memory pictures here are simplified. CPython internals and bytecode can change between versions. Data structures and Big-O come on later days.</p></div>
+  </div></section>
+</template>
+
+<script>
+{
+  // ---- Course plan: edit this list to release a new day ----
+  const DAYS = [
+    { id: 'day-01', title: 'Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
+    { id: 'day-02', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-03', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-04', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-05', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-06', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-07', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-08', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-09', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-10', title: 'Coming soon', topics: '', ready: false },
+  ];
+
+  const app = document.getElementById('app');
+  const pill = document.getElementById('navpill');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  const KW = new Set('import from def return for in if else elif while and or not is None True False print as with class lambda'.split(' '));
+  function highlight(src) {
+    // src is already HTML-escaped text from the template
+    return src.split('\n').map(line => {
+      const ci = line.search(/#(?![^"]*"[^"]*$)/);
+      let codePart = ci >= 0 ? line.slice(0, ci) : line;
+      const comment = ci >= 0 ? line.slice(ci) : '';
+      codePart = codePart.replace(/("[^"]*"|'[^']*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g, (m, str, num, word) => {
+        if (str) return `<span class="s">${str}</span>`;
+        if (num) return `<span class="n">${num}</span>`;
+        if (KW.has(word)) return `<span class="k">${word}</span>`;
+        return word;
+      });
+      return codePart + (comment ? `<span class="c out">${comment}</span>` : '');
+    }).join('\n');
+  }
+
+  function enhanceCode(root) {
+    for (const pre of root.querySelectorAll('pre[data-code]')) {
+      const raw = pre.textContent;
+      const ed = document.createElement('div');
+      const predict = pre.hasAttribute('data-predict');
+      const title = pre.dataset.title || 'Python';
+      ed.className = 'ed' + (predict ? ' hide' : '');
+      ed.innerHTML = `<header><i></i>${esc(title)}<span>${predict ? '<button type="button" class="ghost" data-act="show">Show output</button>' : ''}<button type="button" data-act="copy">Copy</button></span></header>`;
+      const out = document.createElement('pre');
+      out.innerHTML = title === 'Python' ? highlight(pre.innerHTML) : pre.innerHTML;
+      ed.appendChild(out);
+      ed.dataset.raw = raw;
+      pre.replaceWith(ed);
+    }
+  }
+
+  function renderHome() {
+    app.innerHTML = '';
+    app.appendChild(document.getElementById('home').content.cloneNode(true));
+    const ready = DAYS.filter(d => d.ready).length;
+    document.getElementById('meterbar').style.width = (ready / DAYS.length * 100) + '%';
+    document.getElementById('metertxt').textContent = `${ready} of ${DAYS.length} days released`;
+    document.getElementById('track').innerHTML = DAYS.map((d, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      const body = `<h3>Day ${n}</h3><small>${esc(d.ready ? d.title : 'Coming soon')}</small>${d.ready && d.topics ? `<small>${esc(d.topics)}</small>` : ''}`;
+      return `<li class="stop ${d.ready ? 'ready' : 'locked'}"><span class="dot">${i + 1}</span>${d.ready ? `<a class="card" href="#${d.id}">${body}<span class="go">Open day →</span></a>` : body}</li>`;
+    }).join('');
+    pill.textContent = 'Beginner track';
+    document.title = 'DSA with Python';
+  }
+
+  function renderDay(id) {
+    const i = DAYS.findIndex(d => d.id === id);
+    const tpl = document.getElementById(id);
+    if (i < 0 || !tpl || !DAYS[i].ready) { location.hash = 'home'; return; }
+    app.innerHTML = '';
+    app.appendChild(tpl.content.cloneNode(true));
+    enhanceCode(app);
+    const prev = DAYS.slice(0, i).reverse().find(d => d.ready);
+    const next = DAYS.slice(i + 1).find(d => d.ready);
+    const label = d => `Day ${d.id.slice(4)}`;
+    const pager = document.createElement('section');
+    pager.className = 'band';
+    pager.innerHTML = `<div class="read pager">${prev ? `<a href="#${prev.id}"><small>← Previous</small>${esc(label(prev))}: ${esc(prev.title)}</a>` : '<a href="#home"><small>←</small>All days</a>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>Next →</small>${esc(label(next))}: ${esc(next.title)}</a>` : '<a href="#home" style="text-align:right"><small>Next day</small>Coming soon · back to all days</a>'}</div>`;
+    app.appendChild(pager);
+    const end = document.createElement('section');
+    end.className = 'band end';
+    end.innerHTML = '<strong>THINK. CODE. ANALYSE. OPTIMISE.</strong>';
+    app.appendChild(end);
+    for (const list of app.querySelectorAll('.check[data-save]')) {
+      const key = 'dsa-check-' + list.dataset.save;
+      const boxes = [...list.querySelectorAll('input')];
+      const saved = store.get(key) || [];
+      boxes.forEach((b, j) => { b.id = `${key}-${j}`; b.checked = !!saved[j]; b.addEventListener('change', () => store.set(key, boxes.map(x => x.checked))); });
+    }
+    pill.textContent = `${label(DAYS[i])} of ${DAYS.length}`;
+    document.title = `${label(DAYS[i])} · DSA with Python`;
+  }
+
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^p\d$/.test(h) && app.querySelector('#' + h)) return; // in-page section link
+    if (h.startsWith('day-')) renderDay(h); else renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  app.addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const ed = btn.closest('.ed');
+    if (btn.dataset.act === 'show') {
+      const hidden = ed.classList.toggle('hide');
+      btn.textContent = hidden ? 'Show output' : 'Hide output';
+    } else {
+      try { await navigator.clipboard.writeText(ed.dataset.raw); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select & copy'; }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    }
+  });
+
+  window.addEventListener('hashchange', route);
+  route();
+}
+</script>
+</body>
+</html>
