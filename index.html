@@ -189,7 +189,7 @@ footer{padding:18px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
     <div class="wrap dayhead">
       <div class="big">01</div>
       <div>
-        <h1>Data, Memory &amp; Operators</h1>
+        <h1>Behind the Code: Data, Memory &amp; Operators</h1>
         <p>How Python stores your data, and how to use operators to solve problems.</p>
         <ul class="goals">
           <li>Explain how text and numbers become bits and bytes</li>
@@ -441,16 +441,16 @@ print(b)      # [1, 2, 3]</pre></div></div>
 {
   // ---- Course plan: edit this list to release a new day ----
   const DAYS = [
-    { id: 'day-01', title: 'Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
-    { id: 'day-02', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-03', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-04', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-05', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-06', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-07', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-08', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-09', title: 'Coming soon', topics: '', ready: false },
-    { id: 'day-10', title: 'Coming soon', topics: '', ready: false },
+    { id: 'day-01', title: 'Behind the Code: Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
+    { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, conditions, edge cases', ready: false },
+    { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: false },
+    { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: false },
+    { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: false },
+    { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: false },
+    { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: false },
+    { id: 'day-08', title: 'Searching, Sorting & Essential Python Tools', topics: 'binary search, sorts, stack, queue', ready: false },
+    { id: 'day-09', title: 'Recursion, Complexity & Algorithmic Efficiency', topics: 'call stack, Big O, memoisation', ready: false },
+    { id: 'day-10', title: 'Think Like an Interview Candidate', topics: 'classic problems, explaining your approach', ready: false },
   ];
 
   const app = document.getElementById('app');
@@ -502,7 +502,7 @@ print(b)      # [1, 2, 3]</pre></div></div>
     document.getElementById('metertxt').textContent = `${ready} of ${DAYS.length} days released`;
     document.getElementById('track').innerHTML = DAYS.map((d, i) => {
       const n = String(i + 1).padStart(2, '0');
-      const body = `<h3>Day ${n}</h3><small>${esc(d.ready ? d.title : 'Coming soon')}</small>${d.ready && d.topics ? `<small>${esc(d.topics)}</small>` : ''}`;
+      const body = `<h3>Day ${n}</h3><small>${esc(d.title)}</small>${d.ready ? (d.topics ? `<small>${esc(d.topics)}</small>` : '') : '<small><i>Coming soon</i></small>'}`;
       return `<li class="stop ${d.ready ? 'ready' : 'locked'}"><span class="dot">${i + 1}</span>${d.ready ? `<a class="card" href="#${d.id}">${body}<span class="go">Open day →</span></a>` : body}</li>`;
     }).join('');
     pill.textContent = 'Beginner track';
@@ -521,7 +521,7 @@ print(b)      # [1, 2, 3]</pre></div></div>
     const label = d => `Day ${d.id.slice(4)}`;
     const pager = document.createElement('section');
     pager.className = 'band';
-    pager.innerHTML = `<div class="read pager">${prev ? `<a href="#${prev.id}"><small>← Previous</small>${esc(label(prev))}: ${esc(prev.title)}</a>` : '<a href="#home"><small>←</small>All days</a>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>Next →</small>${esc(label(next))}: ${esc(next.title)}</a>` : '<a href="#home" style="text-align:right"><small>Next day</small>Coming soon · back to all days</a>'}</div>`;
+    pager.innerHTML = `<div class="read pager">${prev ? `<a href="#${prev.id}"><small>← Previous</small>${esc(label(prev))}: ${esc(prev.title)}</a>` : '<a href="#home"><small>←</small>All days</a>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>Next →</small>${esc(label(next))}: ${esc(next.title)}</a>` : (DAYS[i + 1] ? `<a href="#home" style="text-align:right"><small>Next · coming soon</small>${esc(label(DAYS[i + 1]))}: ${esc(DAYS[i + 1].title)}</a>` : '<a href="#home" style="text-align:right"><small>Finished</small>Back to all days</a>')}</div>`;
     app.appendChild(pager);
     const end = document.createElement('section');
     end.className = 'band end';

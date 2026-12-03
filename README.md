@@ -6,8 +6,18 @@ Phase 01 of the DSA Study Jam. One new day each class: read it, run every exampl
 
 | Day | Topic | Link |
 |-----|-------|------|
-| 01 | Data, Memory & Operators | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-01) · [Word handout](handouts/DSA_Day_01.docx) |
-| 02–10 | Coming soon | |
+| 01 | Behind the Code: Data, Memory & Operators | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-01) · [Word handout](handouts/DSA_Day_01.docx) |
+| 02 | Decision Making & Logical Thinking | Coming soon |
+| 03 | Iteration, Patterns & Mathematical Thinking | Coming soon |
+| 04 | Functions, Execution & Problem Decomposition | Coming soon |
+| 05 | Strings, Encoding & Text Processing | Coming soon |
+| 06 | Lists, Dynamic Arrays & Memory Management | Coming soon |
+| 07 | Hashing, Dictionaries, Sets & Tuples | Coming soon |
+| 08 | Searching, Sorting & Essential Python Tools | Coming soon |
+| 09 | Recursion, Complexity & Algorithmic Efficiency | Coming soon |
+| 10 | Think Like an Interview Candidate | Coming soon |
+
+Full plan: [PLAN.md](PLAN.md)
 
 ## How each day works
 
