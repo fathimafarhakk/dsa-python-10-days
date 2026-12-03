@@ -21,7 +21,7 @@
    COLOUR Python blue #3776ab ground, Python yellow #ffd43b accent, white paper, ink #14213d
    TYPE Lexend (built for reading) + JetBrains Mono for code
    LAYOUT home: title band, full-width track, then how-to + resources; day: header band, section links, one reading column with wide code */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14213d,#e7ecf5);--soft:light-dark(#5b6478,#9aa6bd);--line:light-dark(#e3e8f0,#26324a);--panel:light-dark(#f5f8fc,#172238);--blue:#3776ab;--deep:light-dark(#1f4e7a,#0b2540);--yel:#ffd43b;--code:#14213d;--prob:light-dark(#fff4e5,#33240f);--probE:#e8590c;--idea:light-dark(#e8f1fb,#13294a);--ideaE:#3776ab;--warn:light-dark(#fdecec,#3a1717);--warnE:#d6336c;--try:light-dark(#f3edfd,#2a1f45);--tryE:#7048e8;--dsa:light-dark(#e9f8ef,#12301f);--dsaE:#2b8a3e;--deep2:light-dark(#f1f3f5,#1c2433);--deepE:#868e96}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14213d,#e7ecf5);--soft:light-dark(#5b6478,#9aa6bd);--line:light-dark(#e3e8f0,#26324a);--panel:light-dark(#f5f8fc,#172238);--blue:#3776ab;--deep:light-dark(#1f4e7a,#0b2540);--yel:#ffd43b;--code:#14213d;--prob:light-dark(#fff4e5,#33240f);--probE:#e8590c;--idea:light-dark(#e8f1fb,#13294a);--ideaE:#3776ab;--warn:light-dark(#fdecec,#3a1717);--warnE:#d6336c;--try:light-dark(#f3edfd,#2a1f45);--tryE:#7048e8;--dsa:light-dark(#e9f8ef,#12301f);--dsaE:#2b8a3e;--real:light-dark(#e6f7f8,#0f2e33);--realE:#0c8599;--deep2:light-dark(#f1f3f5,#1c2433);--deepE:#868e96}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -63,7 +63,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
 .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:0;margin:0;list-style:none;font-size:15px}
 .legend li{display:flex;gap:8px;align-items:baseline}
 .tag{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;white-space:nowrap;color:#fff}
-.t-prob{background:var(--probE)}.t-idea{background:var(--ideaE)}.t-warn{background:var(--warnE)}.t-try{background:var(--tryE)}.t-dsa{background:var(--dsaE)}.t-deep{background:var(--deepE)}
+.t-prob{background:var(--probE)}.t-idea{background:var(--ideaE)}.t-warn{background:var(--warnE)}.t-try{background:var(--tryE)}.t-dsa{background:var(--dsaE)}.t-deep{background:var(--deepE)}.t-real{background:var(--realE)}
 .res{list-style:none;margin:0;padding:0}
 .res li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .res li:last-child{border:0}
@@ -93,6 +93,8 @@ p{margin:0 0 14px}
 .c-warn{background:var(--warn);border-color:var(--warnE)}.c-warn>b:first-child{color:var(--warnE)}
 .c-try{background:var(--try);border-color:var(--tryE)}.c-try>b:first-child{color:var(--tryE)}
 .c-dsa{background:var(--dsa);border-color:var(--dsaE)}.c-dsa>b:first-child{color:var(--dsaE)}
+.think{margin-top:10px!important;padding-top:10px;border-top:1px dashed var(--realE)}
+.c-real{background:var(--real);border-color:var(--realE)}.c-real>b:first-child{color:var(--realE)}
 .c-deep{background:var(--deep2);border-color:var(--deepE)}.c-deep>b:first-child{color:var(--soft)}
 code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .ed{background:var(--code);border-radius:12px;margin:16px 0;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -166,6 +168,7 @@ footer{padding:18px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
           <li><span class="tag t-idea">Key idea</span> the thing to remember</li>
           <li><span class="tag t-warn">Common mistake</span> traps to avoid</li>
           <li><span class="tag t-try">Try it</span> type, run, change</li>
+          <li><span class="tag t-real">Real world</span> where you meet it in daily life</li>
           <li><span class="tag t-dsa">DSA link</span> why it matters later</li>
           <li><span class="tag t-deep">Going deeper</span> optional, skip at first</li>
         </ul>
@@ -232,6 +235,7 @@ def add(a, b):
 
 dis.dis(add)   # shows the bytecode instructions</pre>
     <div class="call c-try"><b>Try it</b><p>Run the code above. Loading <code>a</code> and <code>b</code> and adding them are separate steps. Exact instruction names change between Python versions.</p></div>
+    <div class="call c-real"><b>Real world: the vanishing zero</b><p>You type a student ID <code>007</code> or a phone number <code>0495 2720000</code> into Excel, and the leading zero disappears because Excel treats it as a number. This happens to scientists too: Excel turned gene names like <b>SEPT2</b> and <b>MARCH1</b> into dates, so in 2020 those genes were officially renamed.</p><p class="think"><b>Think:</b> Which of these should be stored as text, and which as numbers: PIN code, age, phone number, marks, roll number?</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>One line of code is not always one step of work. <code>total = sum(big_list)</code> is one line, but it touches every item. That is where time complexity begins.</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_datatypes.asp">Data Types <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_variables.asp">Variables <small>W3Schools</small></a><a href="https://docs.python.org/3/library/dis.html">dis module <small>Python docs</small></a></div>
   </div></section>
@@ -259,6 +263,7 @@ print(len(name.encode("utf-8")))   # 4  bytes of text
 print(sys.getsizeof(name))         # much bigger, e.g. 53</pre>
     <p>The text is 4 bytes, but a Python string is an <b>object</b> that also stores extra information such as its type and length.</p>
     <div class="call c-deep"><b>Going deeper (optional)</b><p>CPython stores strings in its own flexible format, not necessarily UTF-8. <code>sys.getsizeof</code> reports only the object itself (a shallow size), not everything it points to. Numbers vary by Python version.</p></div>
+    <div class="call c-real"><b>Real world: the shrinking SMS</b><p>A normal SMS holds <b>160</b> characters. Add one emoji or one Malayalam letter and the phone switches to a 2-byte encoding, so the limit drops to <b>70</b>. Your message may then be sent, and billed, as two or three SMS. Garbled text like <code>Ã©</code> on a website (called mojibake) appears when UTF-8 bytes are read with the wrong encoding.</p><p class="think"><b>Think:</b> Why would a message in Malayalam need more bytes than the same message in English?</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>Characters are not bytes, which matters in text problems. Small per-object overhead adds up when you store millions of values.</p></div>
     <div class="call c-try"><b>Try it</b><p>Compare the character count, UTF-8 byte count and <code>getsizeof</code> of an English name, a Malayalam name like <code>"അമ്മ"</code> and an emoji. What do you notice?</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_strings.asp">Strings <small>W3Schools</small></a><a href="https://www.w3schools.com/python/ref_func_ord.asp">ord() <small>W3Schools</small></a><a href="https://www.w3schools.com/python/ref_string_encode.asp">encode() <small>W3Schools</small></a><a href="https://docs.python.org/3/howto/unicode.html">Unicode HOWTO <small>Python docs</small></a></div>
@@ -297,6 +302,7 @@ print(c)           # [100, 20, 30]</pre>
     <div class="tbl"><table><tr><th>Mutable (changes in place)</th><th>Immutable (cannot change)</th></tr><tr><td><code>list</code>, <code>dict</code>, <code>set</code></td><td><code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>, <code>bool</code></td></tr></table></div>
     <div class="call c-warn"><b>Common mistake</b><p><code>==</code> checks if values are <b>equal</b>; <code>is</code> checks if two names point to the <b>same object</b>. Use <code>==</code> for numbers and strings. <code>.copy()</code> is a <b>shallow</b> copy: nested lists inside are still shared, and a tuple can contain mutable objects.</p></div>
     <div class="call c-try"><b>Try it</b><p>Paste the list example into <a href="https://pythontutor.com/visualize.html">Python Tutor</a> and press Visualize. You will see the arrows.</p></div>
+    <div class="call c-real"><b>Real world: the shared shopping cart</b><p>You and your sister shop online using the same account. She adds a product from her phone, and it appears in your cart too. That is <code>b = a</code>: two names, one shared list. Change it through one name and the other name sees the change.</p><p class="think"><b>Think:</b> What if you both wanted your own independent carts? Which line from the code above gives you that?</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>Accidental sharing (aliasing) can break arrays, matrices and backtracking answers. References explain in-place algorithms and the cost of copying.</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_variables.asp">Variables <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_lists_copy.asp">Copy a list <small>W3Schools</small></a><a href="https://docs.python.org/3/reference/datamodel.html">Data model <small>Python docs</small></a></div>
   </div></section>
@@ -327,6 +333,7 @@ print(f"Sum = {a + b}")
 # Output: Sum = 30</pre>
     <div class="tbl"><table><tr><th>Piece</th><th>What it does</th></tr><tr><td><code>input()</code></td><td>reads one line as a string: <code>"10 20"</code></td></tr><tr><td><code>.split()</code></td><td>splits on spaces: <code>["10", "20"]</code></td></tr><tr><td><code>map(int, ...)</code></td><td>converts each piece to an integer</td></tr><tr><td><code>a, b = ...</code></td><td>unpacks the two results</td></tr></table></div>
     <div class="call c-warn"><b>Common mistake</b><p>This pattern assumes exactly two valid integers. <code>int(7.9)</code> gives <code>7</code> (cuts toward zero) but <code>int("7.9")</code> raises <b>ValueError</b>. <code>bool("False")</code> is <b>True</b>, because any non-empty string is truthy.</p></div>
+    <div class="call c-real"><b>Real world: three everyday cases</b><p><b>Huge numbers.</b> A science app needs the number of ways to arrange 100 objects: <code>100!</code>, a number with <b>158 digits</b>. In C that overflows; in Python <code>math.factorial(100)</code> just works. The same ability powers RSA encryption behind HTTPS, which uses numbers hundreds of digits long.</p><p><b>Money.</b> A customer pays ₹0.10 and then ₹0.20, and a float total shows <code>0.30000000000000004</code>. That is why payment systems such as Razorpay take amounts in <b>paise</b> as whole numbers (₹10.50 is sent as <code>1050</code>). Float errors can be serious: in 1991 a Patriot missile system that counted time in steps of 0.1 second had drifted by about 0.34 seconds after 100 hours, enough to miss its target.</p><p><b>Bad input.</b> An ATM app asks for an amount and the user types <code>five hundred</code>. <code>int("five hundred")</code> raises ValueError.</p><p class="think"><b>Think:</b> Should the app crash, or catch the mistake and ask again? (You will learn <code>try</code>/<code>except</code> for this soon.)</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>Pick types from the problem's constraints, keep exact values when they matter, and keep input parsing separate from your algorithm.</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_numbers.asp">Numbers <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_casting.asp">Casting <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_user_input.asp">User input <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_booleans.asp">Booleans <small>W3Schools</small></a><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Float issues <small>Python docs</small></a></div>
   </div></section>
@@ -360,6 +367,7 @@ print(-2 ** 2)        # -4, ** happens before the minus</pre>
       <tr><td>1</td><td><code>( )</code> parentheses</td></tr><tr><td>2</td><td><code>**</code> power (right-to-left)</td></tr><tr><td>3</td><td>unary <code>+x -x ~x</code></td></tr><tr><td>4</td><td><code>* / // %</code></td></tr><tr><td>5</td><td><code>+ -</code></td></tr><tr><td>6</td><td>shifts <code>&lt;&lt; &gt;&gt;</code>, then <code>&amp;</code>, <code>^</code>, <code>|</code></td></tr><tr><td>7</td><td>comparisons <code>== &lt; &gt;</code> …</td></tr><tr><td>8</td><td><code>not</code>, then <code>and</code>, then <code>or</code></td></tr>
     </table></div>
     <div class="call c-try"><b>Try it</b><p>Convert <b>3675 seconds</b> into hours, minutes and seconds using only <code>//</code> and <code>%</code>. Expected: 1 h 1 min 15 s.</p></div>
+    <div class="call c-real"><b>Real world: forming teams</b><p>Your college runs a coding competition with <b>157</b> participants, in teams of <b>4</b>. <code>157 // 4</code> gives <b>39</b> full teams and <code>157 % 4</code> gives <b>1</b> student left over, with no counting by hand. The same two operators turn <code>3675</code> seconds into a video length of <b>1:01:15</b>, and tell a shop site that 95 products at 10 per page need <code>(95 + 9) // 10 = 10</code> pages.</p><p class="think"><b>Think:</b> A bus has 52 seats and 230 students are going on a trip. How many full buses, and how many students on the last bus?</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>Digit problems, circular indexes (<code>i % n</code>), divisibility, counters and maths shortcuts all use these.</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators.asp">Operators <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_operators_precedence.asp">Precedence <small>W3Schools</small></a><a href="https://www.programiz.com/python-programming/operators">Operators <small>Programiz</small></a></div>
   </div></section>
@@ -388,6 +396,7 @@ a, b = b, a
 print(a, b)   # 20 10</pre>
     <p>Python evaluates the right side first, then assigns. XOR swapping also works for integers, but unpacking is clearer and works for any type. Don't assume a trick is faster without measuring.</p>
     <div class="call c-try"><b>Try it</b><p>For positive <code>n</code>, <code>n &amp; (n - 1)</code> clears the lowest 1-bit. Try it on 12 (<code>1100</code>). Can you explain why?</p></div>
+    <div class="call c-real"><b>Real world: the unmatched parcel</b><p>A courier warehouse scans every parcel twice: once in, once out. Today's scans are <code>[6, 3, 6, 9, 3]</code>. Every ID appears twice except one, so parcel <b>9</b> went in but never came out. XOR-ing all the scans finds it in one pass, with no counting, no sorting and no extra storage. Bits are everywhere else too: Linux <code>chmod 755</code> is owner <code>111</code> (read, write, run) and others <code>101</code>, and your Wi-Fi router uses <code>&amp;</code> with a mask like <code>255.255.255.0</code> to check whether a device is on the same network.</p><p class="think"><b>Think:</b> The warehouse handles millions of parcels a day. Why is a single XOR pass better than counting every ID in a dictionary?</p></div>
     <div class="call c-dsa"><b>Why this matters in DSA</b><p>Odd/even checks, flags, generating all subsets with bitmasks, and XOR cancellation tricks in interviews.</p></div>
     <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators_bitwise.asp">Bitwise operators <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_tuples_unpack.asp">Unpack tuples <small>W3Schools</small></a><a href="https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types">Bitwise ops <small>Python docs</small></a></div>
   </div></section>
