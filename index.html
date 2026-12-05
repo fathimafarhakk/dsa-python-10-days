@@ -447,12 +447,305 @@ print(b)      # [1, 2, 3]</pre></div></div>
   </div></section>
 </template>
 
+<!-- ===================== DAY 02 ===================== -->
+<template id="day-02">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">02</div>
+      <div>
+        <h1>Decision Making &amp; Logical Thinking</h1>
+        <p>How a computer makes choices, and how to turn real-world rules into clean, correct conditions.</p>
+        <ul class="goals">
+          <li>Use booleans, comparisons and truth tables with confidence</li>
+          <li>Write <code style="background:#fff2;color:#fff;border-color:#fff4">if</code> / <code style="background:#fff2;color:#fff;border-color:#fff4">elif</code> / <code style="background:#fff2;color:#fff;border-color:#fff4">else</code> chains in the right order</li>
+          <li>Use short-circuit evaluation to write safe conditions</li>
+          <li>Simplify nested logic and find the edge cases before they find you</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Booleans</a><a href="#p2">2 · if / elif</a><a href="#p3">3 · and / or</a><a href="#p4">4 · Truthy &amp; falsy</a><a href="#p5">5 · Simplify</a><a href="#p6">6 · Edge cases</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Review</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>How a computer makes decisions</h2>
+    <p class="sub">Every decision is a yes/no question.</p>
+    <div class="call c-prob"><b>Problem</b><p>An exam portal has results for <b>50,000</b> students. A student passes with <b>40 or more</b> marks. Nobody checks each result by hand, so how does the computer “decide”?</p></div>
+<pre data-code data-predict>marks = 39
+print(marks &gt;= 40)          # False
+print(type(marks &gt;= 40))    # &lt;class 'bool'&gt;
+print(True + True)          # 2, a bool is a kind of int
+print(int(False))           # 0</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A comparison creates a <b>bool</b> object: <code>True</code> or <code>False</code>. In Python, <code>bool</code> is a small subclass of <code>int</code>: <code>True</code> behaves like <code>1</code> and <code>False</code> like <code>0</code>. Inside the computer, a decision is just a <b>comparison followed by a jump</b>: “if this is false, skip ahead to line X”.</p></div>
+    <h3>Truth tables</h3>
+    <div class="tbl"><table><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th><th>not A</th></tr>
+      <tr><td>True</td><td>True</td><td><b>True</b></td><td><b>True</b></td><td>False</td></tr>
+      <tr><td>True</td><td>False</td><td>False</td><td><b>True</b></td><td>False</td></tr>
+      <tr><td>False</td><td>True</td><td>False</td><td><b>True</b></td><td><b>True</b></td></tr>
+      <tr><td>False</td><td>False</td><td>False</td><td>False</td><td><b>True</b></td></tr>
+    </table></div>
+    <p><code>and</code> is True only when <b>both</b> sides are True. <code>or</code> is True when <b>at least one</b> side is True. <code>not</code> flips the value.</p>
+<pre data-code>import dis
+dis.dis("if x &gt; 5: y = 1")   # look for COMPARE_OP and POP_JUMP_IF_FALSE</pre>
+    <div class="call c-try"><b>Try it</b><p>Run the code above. <code>COMPARE_OP</code> asks the question and <code>POP_JUMP_IF_FALSE</code> skips the body when the answer is False. That jump is the whole “decision”. Instruction names change between Python versions.</p></div>
+    <div class="call c-real"><b>Real world: the metro gate</b><p>You tap your card at a metro gate. In a fraction of a second the gate asks yes/no questions: Is the card valid? Is the balance at least the minimum fare? Has this card already entered? Only if every answer is right does the gate open. No “thinking”, just comparisons and jumps.</p><p class="think"><b>Think:</b> A lift is about to close its door. Which yes/no questions should it ask first?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Every algorithm branches. Binary search is just the same decision repeated. When we compare algorithms, we often count <b>how many comparisons</b> they make.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_booleans.asp">Booleans <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_operators_comparison.asp">Comparison operators <small>W3Schools</small></a><a href="https://docs.python.org/3/library/stdtypes.html#comparisons">Comparisons <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>if, elif, else and execution flow</h2>
+    <p class="sub">Python checks from top to bottom and runs only the first true branch.</p>
+    <div class="call c-prob"><b>Problem</b><p>Give a grade: 90 and above is <b>A</b>, 75 and above is <b>B</b>, 60 and above is <b>C</b>, 40 and above is <b>D</b>, below 40 is <b>F</b>.</p></div>
+<pre data-code data-predict>marks = 82
+if marks &gt;= 90:
+    grade = "A"
+elif marks &gt;= 75:
+    grade = "B"
+elif marks &gt;= 60:
+    grade = "C"
+elif marks &gt;= 40:
+    grade = "D"
+else:
+    grade = "F"
+print(grade)    # B</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Python tests each condition in order. The <b>first</b> True one runs, and the rest are skipped. That's why the second line needs no <code>and marks &lt; 90</code>: if we reached it, we already know <code>marks &gt;= 90</code> was False. The <b>indentation</b> (4 spaces) marks which lines belong to which branch.</p></div>
+<pre data-code data-title="Execution flow">marks &gt;= 90 ?  ── yes ──&gt;  A
+     │ no
+marks &gt;= 75 ?  ── yes ──&gt;  B     (82 stops here)
+     │ no
+marks &gt;= 60 ?  ── yes ──&gt;  C
+     │ no
+marks &gt;= 40 ?  ── yes ──&gt;  D
+     │ no
+     └────────────────&gt;  F</pre>
+    <h3>Order matters</h3>
+<pre data-code data-predict>marks = 95
+if marks &gt;= 40:
+    grade = "D"
+elif marks &gt;= 90:
+    grade = "A"
+print(grade)    # D, the A branch is never reached!</pre>
+    <div class="call c-warn"><b>Common mistake</b><p>Writing separate <code>if</code>s when you meant <code>elif</code>. Each <code>if</code> is checked on its own, so with <code>marks = 95</code>, <code>if marks &gt;= 90: print("A")</code> followed by <code>if marks &gt;= 75: print("B")</code> prints <b>both</b> A and B. Use <code>elif</code> when only one branch should run.</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Python 3.10 added <code>match</code> / <code>case</code> for matching values and shapes, like a smarter switch. For ranges such as marks, <code>if</code>/<code>elif</code> is still the right tool.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Swap the order of the branches in the grade program in different ways. For which orders does it still work? What is the rule?</p></div>
+    <div class="call c-real"><b>Real world: the food delivery app</b><p>A delivery app has rules: reject if the restaurant is <b>closed</b>; free delivery if the order is <b>above ₹199</b>; otherwise charge <b>₹30</b>. If the code checks “above ₹199 → free delivery” first, a ₹500 order from a closed restaurant gets accepted with free delivery, and nobody cooks it.</p><p class="think"><b>Think:</b> Write these three rules as an <code>if</code>/<code>elif</code>/<code>else</code> chain in the right order. Why must the “closed” check come first?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Branch order affects both <b>correctness</b> and <b>speed</b>. Put the rejections and the most common cases first, so most inputs need fewer checks.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_conditions.asp">If...Else <small>W3Schools</small></a><a href="https://www.w3schools.com/python/python_match.asp">Match <small>W3Schools</small></a><a href="https://docs.python.org/3/tutorial/controlflow.html#if-statements">if statements <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Logical operators and short-circuit evaluation</h2>
+    <p class="sub">Python stops checking as soon as it knows the answer.</p>
+    <div class="call c-prob"><b>Problem</b><p>A class has <code>count</code> students and a <code>total</code> score. Show “Good class!” when the average is above 50. But a new class has <b>0</b> students, and dividing by zero crashes the program.</p></div>
+<pre data-code data-predict>count = 0
+total = 0
+print(count != 0 and total / count &gt; 50)   # False, the division never runs
+
+print(total / count &gt; 50 and count != 0)   # ZeroDivisionError!</pre>
+    <div class="call c-idea"><b>Key idea</b><p><b>Short-circuit:</b> <code>and</code> stops at the first False, because the answer can no longer be True. <code>or</code> stops at the first True. The right side may <b>never run</b>. So put the safety check (the <b>guard</b>) on the left.</p></div>
+<pre data-code data-predict>False and print("A")    # (nothing printed)
+True and print("B")     # B
+True or print("C")      # (nothing printed)
+False or print("D")     # D</pre>
+    <h3>and / or return a value, not just True or False</h3>
+<pre data-code data-predict>print(0 and 5)          # 0
+print(3 and 5)          # 5
+print(0 or 5)           # 5
+print("" or "Guest")    # Guest</pre>
+    <div class="tbl"><table><tr><th>Expression</th><th>Returns</th></tr>
+      <tr><td><code>a and b</code></td><td><code>a</code> if <code>a</code> is falsy, otherwise <code>b</code></td></tr>
+      <tr><td><code>a or b</code></td><td><code>a</code> if <code>a</code> is truthy, otherwise <code>b</code></td></tr>
+      <tr><td><code>not a</code></td><td>always <code>True</code> or <code>False</code></td></tr>
+    </table></div>
+    <p>So <code>name = input() or "Guest"</code> uses “Guest” when the user just presses Enter. Priority: <code>not</code> first, then <code>and</code>, then <code>or</code>. <code>True or False and False</code> is <code>True</code>, because <code>and</code> is grouped first. When in doubt, add brackets.</p>
+    <div class="call c-real"><b>Real world: the ATM's order of checks</b><p>An ATM checks: Is the card blocked? Is the PIN correct? Is the balance enough? If the card is blocked, it never asks for the PIN. That is short-circuit thinking: the cheapest and most important check goes first, and the rest are skipped once the answer is known.</p><p class="think"><b>Think:</b> Why is it better to check “is the card blocked?” before checking the balance? Give one reason about speed and one about safety.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>You will write <code>i &lt; len(a) and a[i] == target</code> again and again. The left side stops an <b>IndexError</b> before it happens. Guards like this appear in searching, two-pointer and grid problems.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators_logical.asp">Logical operators <small>W3Schools</small></a><a href="https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not">Boolean operations <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Truthy, falsy and shorter conditions</h2>
+    <p class="sub">Every value can answer a yes/no question.</p>
+    <div class="call c-prob"><b>Problem</b><p>A shopping app shows “Your cart is empty” when the cart has no items. Do you really need <code>len(cart) == 0</code>?</p></div>
+<pre data-code data-predict>cart = []
+if cart:
+    print("Checkout")
+else:
+    print("Your cart is empty")   # Your cart is empty
+
+print(bool("0"))     # True
+print(bool(" "))     # True
+print(bool([0]))     # True</pre>
+    <div class="tbl"><table><tr><th>Falsy (treated as False)</th><th>Truthy (treated as True)</th></tr>
+      <tr><td><code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>()</code>, <code>set()</code></td><td>Everything else, including <code>"0"</code>, <code>"False"</code>, <code>" "</code> and <code>[0]</code></td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p><b>Empty</b> and <b>zero</b> are falsy; everything else is truthy. <code>if cart:</code> reads as “if the cart has something in it”. It is short, and it is the Python style.</p></div>
+    <h3>Chained comparisons</h3>
+<pre data-code data-predict>age = 25
+print(18 &lt;= age &lt; 60)     # True
+print(5 &gt; 3 &gt; 1)          # True, means 5 &gt; 3 and 3 &gt; 1
+print((5 &gt; 3) &gt; 1)        # False, True &gt; 1 is 1 &gt; 1</pre>
+    <p><code>a &lt; b &lt; c</code> means <code>a &lt; b and b &lt; c</code>, just like in maths. Brackets change the meaning completely.</p>
+    <h3>One-line conditions</h3>
+<pre data-code>marks = 72
+result = "Pass" if marks &gt;= 40 else "Fail"
+is_adult = age &gt;= 18          # already a bool, no if needed</pre>
+    <div class="call c-warn"><b>Common mistake</b><p><code>if day == "Sat" or "Sun":</code> is <b>always</b> True. Python reads it as <code>(day == "Sat") or ("Sun")</code>, and <code>"Sun"</code> is a non-empty string, so it is truthy. Write <code>day == "Sat" or day == "Sun"</code>, or better, <code>day in ("Sat", "Sun")</code>.</p></div>
+<pre data-code data-predict>day = "Mon"
+if day == "Sat" or "Sun":
+    print("Holiday!")    # Holiday!  (on a Monday!)</pre>
+    <div class="call c-real"><b>Real world: the student who scored zero</b><p>A results app writes <code>if not marks: print("Marks not entered")</code>. A student who really scored <b>0</b> gets “Marks not entered”, because <code>0</code> is falsy, just like a missing value. When 0 is a real answer, check for “missing” with <code>if marks is None:</code>.</p><p class="think"><b>Think:</b> In a bank app, can a balance of ₹0 be a real value? Which check would you use: <code>if not balance</code> or <code>if balance is None</code>?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>You will see <code>while stack:</code> and <code>if not queue:</code> everywhere. Grid problems check boundaries with one chained line: <code>0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols</code>.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_conditions.asp">Short-hand if <small>W3Schools</small></a><a href="https://docs.python.org/3/library/stdtypes.html#truth-value-testing">Truth value testing <small>Python docs</small></a><a href="https://docs.python.org/3/reference/expressions.html#conditional-expressions">Conditional expressions <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Nested conditions vs simplified conditions</h2>
+    <p class="sub">Same logic, fewer places for bugs to hide.</p>
+    <div class="call c-prob"><b>Problem</b><p>The leap year rule: a year is a leap year if it is divisible by <b>4</b>, <b>except</b> century years (divisible by 100), <b>unless</b> they are divisible by <b>400</b>. So 2024 and 2000 are leap years, but 1900 is not.</p></div>
+<pre data-code data-predict>year = 1900
+if year % 4 == 0:
+    if year % 100 == 0:
+        if year % 400 == 0:
+            leap = True
+        else:
+            leap = False
+    else:
+        leap = True
+else:
+    leap = False
+print(leap)    # False</pre>
+    <p>It works, but it is hard to read and easy to break. Here are two cleaner versions of the same rule:</p>
+<pre data-code># Version 1: special cases first, then the general rule
+if year % 400 == 0:
+    leap = True
+elif year % 100 == 0:
+    leap = False
+elif year % 4 == 0:
+    leap = True
+else:
+    leap = False
+
+# Version 2: one boolean expression
+leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Handle the <b>exceptions first</b>, then the general rule. Each <code>elif</code> already knows the earlier tests failed, so you don't repeat them. And when the answer is True/False, assign the condition directly: write <code>leap = ...</code>, not <code>if ...: leap = True else: leap = False</code>.</p></div>
+    <h3>Tools for simplifying</h3>
+    <div class="tbl"><table><tr><th>Tool</th><th>Before</th><th>After</th></tr>
+      <tr><td>Combine with <code>and</code></td><td><code>if a:</code> then inside it <code>if b:</code></td><td><code>if a and b:</code></td></tr>
+      <tr><td>Return the bool</td><td><code>if x &gt; 0: ok = True</code> <code>else: ok = False</code></td><td><code>ok = x &gt; 0</code></td></tr>
+      <tr><td>Reject bad cases first</td><td>deep nesting for valid input</td><td><code>if bad: ...</code> <code>elif ...</code> (flat)</td></tr>
+      <tr><td>De Morgan's law</td><td><code>not (a and b)</code></td><td><code>not a or not b</code></td></tr>
+      <tr><td>De Morgan's law</td><td><code>not (a or b)</code></td><td><code>not a and not b</code></td></tr>
+    </table></div>
+<pre data-code data-predict>a, b = True, False
+print(not (a and b))         # True
+print((not a) or (not b))    # True, De Morgan says they always match</pre>
+    <div class="call c-try"><b>Try it</b><p>Test the nested version and Version 2 with 1900, 2000, 2023 and 2024. Do they always agree? Those four years cover all four paths of the rule.</p></div>
+    <div class="call c-real"><b>Real world: the music player that froze</b><p>On 31 December 2008, Microsoft Zune music players froze around the world. The date code didn't handle the <b>366th day</b> of a leap year and got stuck in a loop. They started working again the next day. Leap-day bugs still appear every four years in payment systems and apps that “never needed” a 29 February test.</p><p class="think"><b>Think:</b> If you had to test a leap-year program with only four years, which four would you pick, and why?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Interviewers read your code. Flat, simple conditions are easier to explain and to check with a truth table, and they leave fewer places for bugs to hide.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_conditions.asp">Nested if <small>W3Schools</small></a><a href="https://en.wikipedia.org/wiki/De_Morgan%27s_laws">De Morgan's laws <small>Wikipedia</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Edge cases: turning rules into logic</h2>
+    <p class="sub">Most bugs live at the boundaries.</p>
+    <div class="call c-prob"><b>Problem</b><p>College rule: to write the exam, a student must have <b>paid fees</b> and have at least <b>75%</b> attendance. With a <b>medical certificate</b>, 65% is enough. Turn this into code.</p></div>
+<pre data-code data-predict>attendance = 70
+fees_paid = True
+medical = True
+
+eligible = fees_paid and (attendance &gt;= 75 or (medical and attendance &gt;= 65))
+print(eligible)    # True</pre>
+    <div class="call c-idea"><b>Key idea</b><p>To turn a rule into code: <b>1.</b> list the inputs and their valid ranges; <b>2.</b> write each rule as a yes/no question; <b>3.</b> reject invalid input first; <b>4.</b> test the <b>boundaries</b>: just below, exactly at, and just above each limit.</p></div>
+    <h3>Boundary tests</h3>
+    <div class="tbl"><table><tr><th>Attendance</th><th>Medical</th><th>Fees paid</th><th>Expected</th><th>Why test it</th></tr>
+      <tr><td>75</td><td>No</td><td>Yes</td><td>Eligible</td><td>exactly at the limit</td></tr>
+      <tr><td>74</td><td>No</td><td>Yes</td><td>Not eligible</td><td>just below</td></tr>
+      <tr><td>65</td><td>Yes</td><td>Yes</td><td>Eligible</td><td>medical limit</td></tr>
+      <tr><td>64</td><td>Yes</td><td>Yes</td><td>Not eligible</td><td>just below medical limit</td></tr>
+      <tr><td>90</td><td>No</td><td>No</td><td>Not eligible</td><td>good attendance, fees unpaid</td></tr>
+      <tr><td>120 or −5</td><td>any</td><td>any</td><td>Invalid input</td><td>impossible values</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Common mistake</b><p><b>Off-by-one at the boundary.</b> “At least 75” means <code>&gt;= 75</code>; “more than 75” means <code>&gt; 75</code>. One wrong symbol and the student with exactly 75% can't write the exam. Read the rule's words carefully.</p></div>
+    <h3>Edge cases to always ask about</h3>
+    <ul class="dots">
+      <li><b>Zero and empty:</b> 0 students, an empty list, an empty string.</li>
+      <li><b>Negative values:</b> a negative amount, age or side length.</li>
+      <li><b>Equal values:</b> two equal numbers when you look for the largest.</li>
+      <li><b>Boundaries:</b> exactly at the limit, one below, one above.</li>
+      <li><b>Impossible input:</b> attendance of 120%, a month of 13.</li>
+    </ul>
+    <div class="call c-real"><b>Real world: “above ₹500”</b><p>A shop's offer says “Free delivery on orders above ₹500”. A customer orders for exactly <b>₹500</b> and is charged for delivery. They complain; the shop says “above means more than”. Many real bugs are not coding mistakes. They are <b>unclear rules</b> that nobody asked about.</p><p class="think"><b>Think:</b> Write the offer as a condition in Python. What one question would you ask the shop owner before writing it?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>In interviews, asking “What if the list is empty?” or “Can values be negative?” <b>before</b> coding is part of the answer. Most wrong submissions on coding platforms fail on edge cases, not on the main idea.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_operators_comparison.asp">Comparison operators <small>W3Schools</small></a><a href="https://en.wikipedia.org/wiki/Boundary-value_analysis">Boundary-value analysis <small>Wikipedia</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">Predict, code, test edge cases, then explain in a sentence or two. No time limit.</p>
+    <div class="ch"><span>1</span><div><h3>Second largest of three <span class="lvl">★★☆</span></h3><p>Read three <b>distinct</b> numbers and print the second largest, using only <code>if</code>/<code>elif</code>/<code>else</code> and comparisons: no <code>sorted()</code>, <code>max()</code> or <code>min()</code>. In the worst case, how many comparisons does your solution make? Can you make it fewer?</p></div></div>
+    <div class="ch"><span>2</span><div><h3>Triangle validator <span class="lvl">★☆☆</span></h3><p>Read three side lengths. Check whether they form a valid triangle (each pair of sides must add up to <b>more</b> than the third), then print <b>equilateral</b>, <b>isosceles</b> or <b>scalene</b>. Test <code>3 4 5</code>, <code>2 2 2</code>, <code>2 2 3</code>, <code>1 2 3</code> and <code>0 4 5</code>. Bonus: also detect a right-angled triangle.</p></div></div>
+    <div class="ch"><span>3</span><div><h3>ATM withdrawal validator <span class="lvl">★★☆</span></h3><p>Given <code>card_blocked</code>, <code>balance</code>, <code>amount</code> and <code>withdrawn_today</code>, allow a withdrawal only if: the card isn't blocked, the amount is positive, it is a multiple of <b>₹100</b>, it is not more than the balance, and the total for today stays within <b>₹20,000</b>. Print the <b>first</b> reason for rejection. Explain why you chose that order of checks.</p></div></div>
+    <div class="ch"><span>4</span><div><h3>Untangle the nest <span class="lvl">★★☆</span></h3><p>Rewrite this in at most four lines with the same behaviour. Then prove it: make a truth table of all 8 combinations of the three inputs.</p>
+<pre data-code>if age &gt;= 18:
+    if has_licence:
+        if not is_suspended:
+            print("Can drive")
+        else:
+            print("Cannot drive")
+    else:
+        print("Cannot drive")
+else:
+    print("Cannot drive")</pre></div></div>
+    <div class="ch"><span>5</span><div><h3>Short-circuit predictor <span class="lvl">★★☆</span></h3><p>Predict every line before running. Why doesn't <code>1 / 0</code> crash anything?</p>
+<pre data-code data-predict>print(0 and 1 / 0)          # 0
+print(1 or 1 / 0)           # 1
+print([] or {} or "end")    # end
+print(None and "x" or "y")  # y
+print(not "" and 5)         # 5</pre></div></div>
+    <div class="ch"><span>6</span><div><h3>Do the meetings clash? <span class="lvl">★★☆</span></h3><p>Two meetings run from <code>s1</code> to <code>e1</code> and from <code>s2</code> to <code>e2</code> (hours, start &lt; end). Print whether they overlap. First decide: does 10–11 clash with 11–12? Try to write it as <b>one</b> condition. Hint: it is easier to describe when they <b>don't</b> overlap, then use <code>not</code>.</p></div></div>
+    <div class="ch"><span>7</span><div><h3>Leap-year test designer <span class="lvl">★☆☆</span></h3><p>Each buggy version below passes some tests but not all. For each one, find a year that gives the wrong answer. Then write the smallest set of test years that catches all three bugs.</p>
+<pre data-code>bug_a = year % 4 == 0
+bug_b = year % 4 == 0 and year % 100 != 0
+bug_c = year % 400 == 0 or year % 100 != 0</pre></div></div>
+    <div class="call c-deep"><b>Stretch challenge ★★★</b><p>Write a <b>Rock, Paper, Scissors</b> judge. The obvious way needs many conditions. Map rock, paper and scissors to <code>0</code>, <code>1</code> and <code>2</code>, then find the winner with a single expression using <code>(a - b) % 3</code>. Hint: Day 01's <code>%</code> works for negative numbers too.</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Review and reflection</h2>
+    <p class="sub">Can you explain each answer to a friend?</p>
+    <h3>Interview-style questions</h3>
+    <ul class="dots">
+      <li>What does <code>3 and 5</code> return, and why isn't it just <code>True</code>?</li>
+      <li>Why should a guard like <code>count != 0</code> come <b>before</b> the division?</li>
+      <li>When does a chain of separate <code>if</code>s behave differently from <code>if</code>/<code>elif</code>?</li>
+      <li>What is the difference between <code>if not x:</code> and <code>if x is None:</code>?</li>
+      <li>Why is <code>5 &gt; 3 &gt; 1</code> True but <code>(5 &gt; 3) &gt; 1</code> False?</li>
+      <li>Write <code>not (a or b)</code> another way.</li>
+      <li>How can the order of <code>elif</code> branches affect both correctness and speed?</li>
+      <li>Which inputs would you test for a function that checks “age between 18 and 60”?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-02">
+      <li><label><input type="checkbox">Solutions to all 7 challenges, with sample inputs and outputs</label></li>
+      <li><label><input type="checkbox">Boundary tests (below, at, above) for every limit in your programs</label></li>
+      <li><label><input type="checkbox">A truth table for challenge 4</label></li>
+      <li><label><input type="checkbox">A short explanation of why you ordered your checks the way you did</label></li>
+      <li><label><input type="checkbox">A GitHub folder named <code>day-02</code> with a <code>README.md</code> of what you discovered</label></li>
+    </ul>
+    <div class="call c-deep"><b>Note</b><p>Loops come tomorrow on Day 03, so today's programs run once per input. Run them several times with different inputs to test your edge cases.</p></div>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
   const DAYS = [
     { id: 'day-01', title: 'Behind the Code: Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
-    { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, conditions, edge cases', ready: false },
+    { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, short-circuit, edge cases', ready: true },
     { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: false },
     { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: false },
     { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: false },
