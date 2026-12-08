@@ -726,13 +726,301 @@ else:
   </div></section>
 </template>
 
+<template id="day-03">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">03</div>
+      <div>
+        <h1>Iteration, Patterns &amp; Mathematical Thinking</h1>
+        <p>How a computer repeats work, and how to make it do less of it.</p>
+        <ul class="goals">
+          <li>Repeat work with <code style="background:#fff2;color:#fff;border-color:#fff4">for</code> and <code style="background:#fff2;color:#fff;border-color:#fff4">while</code></li>
+          <li>Count and add things up inside a loop</li>
+          <li>Trace a loop by hand (a dry run)</li>
+          <li>Count the steps a program takes: a first look at Big O</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · for &amp; range</a><a href="#p2">2 · Count &amp; add</a><a href="#p3">3 · while</a><a href="#p4">4 · Dry run</a><a href="#p5">5 · Nested loops</a><a href="#p6">6 · Counting steps</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>for and range(): repeat a set number of times</h2>
+    <p class="sub">Write it once, run it many times.</p>
+    <div class="call c-prob"><b>Problem</b><p>Print the numbers 1 to 5. Easy: five <code>print</code> lines. Now print 1 to 1000. Nobody wants to type 1000 lines.</p></div>
+<pre data-code data-predict>for i in range(1, 6):
+    print(i)
+# 1
+# 2
+# 3
+# 4
+# 5</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <code>for</code> loop takes the values one at a time and runs the indented block for each one. <code>range(1, 6)</code> gives 1, 2, 3, 4, 5. The <b>stop value is not included</b>.</p></div>
+    <div class="tbl"><table><tr><th>You write</th><th>You get</th><th>Remember</th></tr>
+      <tr><td><code>range(5)</code></td><td>0 1 2 3 4</td><td>starts at 0, 5 numbers</td></tr>
+      <tr><td><code>range(1, 6)</code></td><td>1 2 3 4 5</td><td>stops <b>before</b> 6</td></tr>
+      <tr><td><code>range(0, 10, 2)</code></td><td>0 2 4 6 8</td><td>third value is the step</td></tr>
+      <tr><td><code>range(5, 0, -1)</code></td><td>5 4 3 2 1</td><td>a negative step counts down</td></tr>
+    </table></div>
+    <h3>Loop over anything</h3>
+<pre data-code data-predict>for ch in "DSA":
+    print(ch)
+# D
+# S
+# A</pre>
+    <p>Text, lists and <code>range()</code> can all be looped over. They are called <b>iterables</b>.</p>
+    <div class="call c-warn"><b>Common mistake</b><p><code>range(1, 10)</code> stops at <b>9</b>. If you want 1 to 10, write <code>range(1, 11)</code>. This “off by one” error is one of the most common bugs in programming.</p></div>
+    <div class="call c-real"><b>Real world: the WhatsApp broadcast</b><p>When you send one message to a broadcast list of 200 contacts, the app doesn't have 200 lines of code. It has one loop: <code>for contact in contacts: send(message, contact)</code>.</p><p class="think"><b>Think:</b> What else does your phone do “for every item in a list”?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Visiting every item once is called <b>traversal</b>. Almost every algorithm starts with it.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_for_loops.asp">For loops <small>W3Schools</small></a><a href="https://www.w3schools.com/python/ref_func_range.asp">range() <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Counters and running totals</h2>
+    <p class="sub">Two small patterns you will use in almost every loop.</p>
+    <div class="call c-prob"><b>Problem</b><p>A class has these marks: 45, 82, 30, 67, 91. What is the <b>total</b>, and <b>how many</b> students passed (40 or more)?</p></div>
+<pre data-code data-predict>marks = [45, 82, 30, 67, 91]
+total = 0          # running total starts at 0
+passed = 0         # counter starts at 0
+for m in marks:
+    total = total + m
+    if m &gt;= 40:
+        passed = passed + 1
+print(total)       # 315
+print(passed)      # 4</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Make a variable <b>before</b> the loop, update it <b>inside</b> the loop, and use it <b>after</b> the loop. A <b>counter</b> adds 1 each time something happens. A <b>running total</b> adds the value itself.</p></div>
+    <p><code>total += m</code> is a shortcut for <code>total = total + m</code>. Both do the same thing.</p>
+    <div class="call c-warn"><b>Common mistake</b><p>If you write <code>total = 0</code> <b>inside</b> the loop, it resets to 0 every time, and the answer is only the last mark.</p></div>
+    <div class="call c-real"><b>Real world: the step counter</b><p>Your phone's step counter is a counter: every time it feels a step, it does <code>steps += 1</code>. Your monthly UPI spend is a running total: every payment does <code>spent += amount</code>.</p><p class="think"><b>Think:</b> Your screen-time report says “opened Instagram 58 times today”. Is that a counter or a running total?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Counting, summing, finding the biggest and finding the smallest are all the same pattern: start a variable, update it in a loop.</p></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>while, break and continue</h2>
+    <p class="sub">Repeat until something happens.</p>
+    <div class="call c-prob"><b>Problem</b><p>You don't always know how many times to repeat. How many times do you halve 100 before it gets below 1?</p></div>
+<pre data-code data-predict>n = 100
+steps = 0
+while n &gt;= 1:
+    n = n // 2
+    steps += 1
+print(steps)    # 7</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <code>while</code> loop checks its condition <b>before every round</b>. It keeps going while the condition is True. Use <code>for</code> when you know how many times; use <code>while</code> when you only know when to stop.</p></div>
+    <div class="call c-warn"><b>Common mistake: the loop that never ends</b><p>If nothing inside the loop changes the condition, it runs forever. Here <code>n</code> never changes, so <code>n &gt;= 1</code> is always True. If it happens, press <b>Ctrl + C</b> (or the Stop button) to stop it.</p></div>
+<pre data-code>n = 100
+while n &gt;= 1:
+    print("stuck")    # forgot to change n!</pre>
+    <h3>break: stop now. continue: skip this one.</h3>
+<pre data-code data-predict>for i in range(1, 10):
+    if i == 3:
+        continue    # skip 3
+    if i == 6:
+        break       # stop at 6
+    print(i)
+# 1
+# 2
+# 4
+# 5</pre>
+    <div class="call c-real"><b>Real world: three PIN attempts</b><p>A phone gives you 3 tries. It loops while tries are left, <b>breaks</b> as soon as the PIN is right, and locks if all 3 are wrong.</p><p class="think"><b>Think:</b> What would happen if the phone forgot to count the tries?</p></div>
+<pre data-code data-predict>correct_pin = "4321"
+attempts = ["1111", "4321", "9999"]    # what the user typed
+tries = 0
+for pin in attempts:
+    tries += 1
+    if pin == correct_pin:
+        print("Unlocked on try", tries)    # Unlocked on try 2
+        break
+else:
+    print("Phone locked")</pre>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>The <code>else</code> after a loop runs only if the loop finished <b>without</b> a <code>break</code>. Change the attempts so all three are wrong and run it again.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_while_loops.asp">While loops <small>W3Schools</small></a><a href="https://www.programiz.com/python-programming/break-continue">break and continue <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Dry run: be the computer</h2>
+    <p class="sub">Trace a loop on paper before you run it.</p>
+    <div class="call c-prob"><b>Problem</b><p>What does this print? Don't run it yet. Follow it step by step.</p></div>
+<pre data-code data-predict>n = 472
+total = 0
+while n &gt; 0:
+    digit = n % 10
+    total += digit
+    n = n // 10
+print(total)    # 13</pre>
+    <p>Make a table with one column per variable and one row per round:</p>
+    <div class="tbl"><table><tr><th>Round</th><th><code>n</code> at start</th><th><code>digit = n % 10</code></th><th><code>total</code></th><th><code>n // 10</code></th></tr>
+      <tr><td>1</td><td>472</td><td>2</td><td>2</td><td>47</td></tr>
+      <tr><td>2</td><td>47</td><td>7</td><td>9</td><td>4</td></tr>
+      <tr><td>3</td><td>4</td><td>4</td><td>13</td><td>0</td></tr>
+      <tr><td colspan="5"><code>n</code> is 0, so the loop stops. It prints <b>13</b>.</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>dry run</b> means running the code in your head, one line at a time, writing down every variable. It finds bugs faster than guessing. On Day 01 you used <code>% 10</code> and <code>// 10</code> for exactly 3 digits. With a loop, the same idea works for <b>any</b> number of digits.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b>. Python Tutor shows every step, just like your table. Click <b>Next »</b> and check each row.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>In interviews you are often asked to trace your code with a small example on a whiteboard. A dry run is how you prove your loop is right.</p></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Nested loops: a loop inside a loop</h2>
+    <p class="sub">Rows and columns, pairs and patterns.</p>
+    <div class="call c-prob"><b>Problem</b><p>A small cinema has 3 rows (A, B, C) and 4 seats in each row. Print every seat number.</p></div>
+<pre data-code data-predict>for row in "ABC":
+    for seat in range(1, 5):
+        print(row + str(seat), end=" ")
+    print()
+# A1 A2 A3 A4
+# B1 B2 B3 B4
+# C1 C2 C3 C4</pre>
+    <div class="call c-idea"><b>Key idea</b><p>For <b>every</b> round of the outer loop, the inner loop runs <b>completely</b>. 3 rows × 4 seats = <b>12</b> prints. Multiply the counts to find how many times the inner line runs.</p></div>
+    <h3>Patterns</h3>
+<pre data-code data-predict>for i in range(1, 5):
+    print("*" * i)
+# *
+# **
+# ***
+# ****</pre>
+    <div class="call c-real"><b>Real world: everyone shakes hands</b><p>At a meetup, every person shakes hands with every other person once. With 10 people that is 45 handshakes. With 100 people it is <b>4,950</b>. Ten times more people, about a hundred times more work. Nested loops grow this fast.</p><p class="think"><b>Think:</b> How many handshakes for 4 people? List them.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>“Compare every item with every other item” is a nested loop. It is the slow, simple first answer to many problems. Later days teach faster ways.</p></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Counting steps: a first look at Big O</h2>
+    <p class="sub">Two correct programs can take very different amounts of work.</p>
+    <div class="call c-prob"><b>Problem</b><p>Add up all the numbers from 1 to 100.</p></div>
+<pre data-code data-predict>n = 100
+total = 0
+for i in range(1, n + 1):
+    total += i
+print(total)    # 5050</pre>
+    <p>That loop does 100 additions. As a school boy, the mathematician <b>Gauss</b> is said to have done it in seconds. He paired the numbers: 1 + 100, 2 + 99, 3 + 98… Each pair makes 101, and there are 50 pairs.</p>
+<pre data-code data-predict>n = 100
+print(n * (n + 1) // 2)    # 5050</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Same answer, very different work. The loop does <b>n</b> steps. The formula does <b>about 3</b> steps, whether n is 100 or 100 crore. Spotting a pattern can replace a whole loop.</p></div>
+    <div class="tbl"><table><tr><th>Name</th><th>Steps grow like…</th><th>Example</th><th>n = 1,000</th></tr>
+      <tr><td><b>O(1)</b></td><td>always the same</td><td>the Gauss formula</td><td>about 3 steps</td></tr>
+      <tr><td><b>O(n)</b></td><td>one step per item</td><td>one loop over the list</td><td>1,000 steps</td></tr>
+      <tr><td><b>O(n²)</b></td><td>n steps for each of n items</td><td>a loop inside a loop</td><td>1,000,000 steps</td></tr>
+    </table></div>
+    <div class="call c-try"><b>Try it: count the steps yourself</b><p>Add a counter and see how fast nested loops grow. Change <code>n</code> to 10, 100 and 1000.</p></div>
+<pre data-code data-predict>n = 10
+steps = 0
+for i in range(n):
+    for j in range(n):
+        steps += 1
+print(steps)    # 100</pre>
+    <div class="call c-real"><b>Real world: searching your contacts</b><p>Checking contacts one by one is O(n): with 500 contacts, up to 500 checks. Your phone finds a name almost instantly because it keeps them sorted, so it can jump to the right place. You'll learn how on Day 08.</p><p class="think"><b>Think:</b> You lost your keys in one of 10 rooms. Is searching every room O(1), O(n) or O(n²)?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Big O is how programmers compare solutions. From today, for every program, ask: <b>how many steps does this take as the input grows?</b> We'll study it properly on Day 09.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.programiz.com/dsa/asymptotic-notations">Asymptotic notation <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Each one has starter code: write your code where it says <code># your code here</code>, then change the value at the top to test each case.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as Day 02: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. If your program seems stuck, you probably have a loop that never ends: check that the condition changes.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Reverse a number <span class="lvl">★☆☆</span></h3><p>Reverse any whole number <b>without</b> turning it into a string. On Day 01 you did it for exactly 3 digits; now use a loop. Test with <code>1234</code>, <code>7</code> and <code>1200</code>. Expected for 1234: <code>4321</code></p>
+<pre data-code>n = 1234
+# your code here</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Palindrome number <span class="lvl">★☆☆</span></h3><p>A palindrome reads the same both ways. Use your answer to challenge 1. Test with <code>121</code>, <code>1221</code>, <code>123</code> and <code>5</code>. Expected for 121: <code>121 is a palindrome</code></p>
+<pre data-code>n = 121
+# your code here</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Prime check, two ways <span class="lvl">★★☆</span></h3><p>A prime has no divisors except 1 and itself. <b>Way 1:</b> try every number from 2 to n − 1. <b>Way 2:</b> stop when <code>d * d &gt; n</code>. Count the loop rounds for each way. Test with <code>2</code>, <code>1</code>, <code>97</code> and <code>100</code>. Expected for 97: <code>Prime</code>, with 95 rounds for way 1 and 8 for way 2.</p>
+<pre data-code>n = 97
+# your code here</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>GCD with Euclid's trick <span class="lvl">★★☆</span></h3><p>The GCD is the biggest number that divides both. Euclid's rule: replace <code>(a, b)</code> with <code>(b, a % b)</code> until <code>b</code> is 0. Then <code>a</code> is the answer. Do a dry run table first. Test with <code>48, 18</code>, <code>17, 5</code> and <code>100, 75</code>. Expected for 48 and 18: <code>6</code></p>
+<pre data-code>a = 48
+b = 18
+# your code here</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Fibonacci <span class="lvl">★★☆</span></h3><p>Each number is the sum of the two before it, starting with 0 and 1. Print the first <code>n</code> numbers. Test with <code>n = 10</code>, <code>1</code> and <code>2</code>. Expected for 10: <code>0 1 1 2 3 5 8 13 21 34</code></p>
+<pre data-code>n = 10
+# your code here</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Sum 1 to N, two ways <span class="lvl">★☆☆</span></h3><p>Find the sum of 1 to <code>n</code> with a loop, then with the formula <code>n * (n + 1) // 2</code>. Print both and check they match. Test with <code>10</code>, <code>100</code> and <code>0</code>. Expected for 10: <code>55 55</code></p>
+<pre data-code>n = 10
+# your code here</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Predict the count <span class="lvl">★★☆</span></h3><p>How many times does <code>count += 1</code> run in each block? Write down your guesses, <b>then</b> run it.</p>
+<pre data-code data-predict>count = 0
+for i in range(5):
+    for j in range(3):
+        count += 1
+print(count)    # 15
+
+count = 0
+for i in range(4):
+    for j in range(i):
+        count += 1
+print(count)    # 6
+
+count = 0
+i = 1
+while i &lt; 100:
+    i = i * 2
+    count += 1
+print(count)    # 7</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Print this number triangle with nested loops: <code>1</code>, <code>1 2</code>, <code>1 2 3</code>, <code>1 2 3 4</code> (one per line). <b>B2.</b> Count the digits of a number without <code>str()</code> or <code>len()</code>. What should <code>0</code> give? <b>B3.</b> The last loop in challenge 7 doubles <code>i</code> each round. If you change <code>100</code> to <code>1,000,000</code>, does the count grow a lot or a little? Why?</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone shares one real-world loop.</p>
+    <h3>How to submit (before the Day 04 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 3 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-03</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and your dry run table. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: find a real-world loop</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find one thing in daily life that <b>repeats</b>. Write it as a Python loop and post it in the WhatsApp group. Say whether it is a <code>for</code> (you know how many times) or a <code>while</code> (you only know when to stop). <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> an alarm's snooze, a washing machine's rinse cycles, a song on repeat, a countdown timer, a microwave, a YouTube ad skip timer, a bus stopping at each stop, a fan regulator.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Alarm clock snooze
+🔁 Loop type: while (stop when I wake up)
+🐍 Python:
+awake = False
+snoozes = 0
+while not awake and snoozes &lt; 3:
+    print("Ring ring!")
+    snoozes += 1
+print("Alarm off")</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>What numbers does <code>range(2, 8, 2)</code> give?</li>
+      <li>When would you choose <code>while</code> instead of <code>for</code>?</li>
+      <li>What is the difference between <code>break</code> and <code>continue</code>?</li>
+      <li>Why does a running total start at 0 <b>before</b> the loop?</li>
+      <li>A loop inside a loop, both running n times: how many steps? What is that in Big O?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-03">
+      <li><label><input type="checkbox">All 7 challenges solved</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">A dry run table done for at least one challenge</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world loop posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-03</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
   const DAYS = [
     { id: 'day-01', title: 'Behind the Code: Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
     { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, short-circuit, edge cases', ready: true },
-    { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: false },
+    { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: true },
     { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: false },
     { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: false },
     { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: false },
