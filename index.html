@@ -1014,6 +1014,360 @@ print("Alarm off")</pre>
   </div></section>
 </template>
 
+<template id="day-04">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">04</div>
+      <div>
+        <h1>Functions, Execution &amp; Problem Decomposition</h1>
+        <p>How to break a big problem into small, reusable pieces, and what Python does when it calls them.</p>
+        <ul class="goals">
+          <li>Write functions with <code style="background:#fff2;color:#fff;border-color:#fff4">def</code> and <code style="background:#fff2;color:#fff;border-color:#fff4">return</code></li>
+          <li>Follow a function call step by step (the call stack)</li>
+          <li>Know which variables a function can see (scope)</li>
+          <li>Avoid functions that secretly change your data</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Why functions</a><a href="#p2">2 · return</a><a href="#p3">3 · Call stack</a><a href="#p4">4 · Scope</a><a href="#p5">5 · Changing lists</a><a href="#p6">6 · Break it down</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>Why functions?</h2>
+    <p class="sub">Write it once, give it a name, use it anywhere.</p>
+    <div class="call c-prob"><b>Problem</b><p>On Day 03 you wrote a prime check. Now you need it in three different programs. Copying the same 6 lines three times means fixing a bug in three places.</p></div>
+<pre data-code data-predict>def greet(name):
+    print("Hello,", name)
+
+greet("Asha")      # Hello, Asha
+greet("Rahul")     # Hello, Rahul</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>def</code> <b>defines</b> a function: it gives a block of code a name. Nothing runs until you <b>call</b> it with brackets, like <code>greet("Asha")</code>. The name inside the brackets of <code>def</code> (<code>name</code>) is a <b>parameter</b>; the value you send (<code>"Asha"</code>) is an <b>argument</b>.</p></div>
+    <div class="tbl"><table><tr><th>Word</th><th>Meaning</th><th>In the example</th></tr>
+      <tr><td>define</td><td>create the function</td><td><code>def greet(name):</code></td></tr>
+      <tr><td>parameter</td><td>the empty slot in the definition</td><td><code>name</code></td></tr>
+      <tr><td>call</td><td>run the function</td><td><code>greet("Asha")</code></td></tr>
+      <tr><td>argument</td><td>the value put in the slot</td><td><code>"Asha"</code></td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Common mistake</b><p>Writing <code>greet</code> without brackets does <b>not</b> run it. You must write <code>greet("Asha")</code>. And you must define a function <b>before</b> the line that calls it.</p></div>
+    <div class="call c-real"><b>Real world: the camera button</b><p>WhatsApp, Instagram and Google Pay all open the same phone camera. None of them rebuilt the camera; they all <b>call</b> the phone's one camera function.</p><p class="think"><b>Think:</b> Name one more thing many apps on your phone “call” instead of building themselves.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Coding sites like LeetCode ask you to fill in a <b>function</b>, not a whole program. Every answer you submit from now on is a function.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_functions.asp">Functions <small>W3Schools</small></a><a href="https://www.programiz.com/python-programming/function">Functions <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>return: getting an answer back</h2>
+    <p class="sub">print shows a value. return hands it back.</p>
+    <div class="call c-prob"><b>Problem</b><p>A shop needs the price after GST, and then wants to add delivery. If the function only <b>prints</b> the price, the rest of the program can't use it.</p></div>
+<pre data-code data-predict>def with_gst(price):
+    return price * 118 // 100
+
+bill = with_gst(500) + 40
+print(bill)    # 630</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>return</code> sends a value <b>back to the line that called the function</b>, and the function stops right there. The call <code>with_gst(500)</code> is replaced by its answer, <code>590</code>.</p></div>
+    <h3>print is not return</h3>
+<pre data-code data-predict>def show_double(x):
+    print(x * 2)
+
+result = show_double(5)    # 10
+print(result)              # None</pre>
+    <div class="call c-warn"><b>Common mistake</b><p>A function with no <code>return</code> gives back <code>None</code>, which means “nothing”. If you need to <b>use</b> the answer, <code>return</code> it. Use <code>print</code> only to show it to a person.</p></div>
+    <h3>return stops the function</h3>
+<pre data-code data-predict>def is_even(n):
+    if n % 2 == 0:
+        return True
+    return False
+
+print(is_even(4))    # True
+print(is_even(7))    # False</pre>
+    <div class="call c-try"><b>Try it</b><p>The function <code>is_even</code> can be written in one line. Remember Day 02: a comparison is already True or False. Try <code>return n % 2 == 0</code>.</p></div>
+    <div class="call c-real"><b>Real world: a calculator app</b><p>When you press <code>=</code>, the calculator doesn't just show the answer. It <b>keeps</b> it, so you can press <code>+ 5</code> and keep going. That is the difference between <code>print</code> and <code>return</code>.</p><p class="think"><b>Think:</b> A function checks if an OTP is correct. Should it print “Correct” or return True? Why?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_functions.asp">Return values <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>The call stack: what Python does inside</h2>
+    <p class="sub">A function can call another function. Python keeps a pile of “where was I?” notes.</p>
+    <div class="call c-prob"><b>Problem</b><p>What order do these lines print in? Guess first.</p></div>
+<pre data-code data-predict>def c():
+    print("c starts and ends")
+
+def b():
+    print("b starts")
+    c()
+    print("b ends")
+
+def a():
+    print("a starts")
+    b()
+    print("a ends")
+
+a()
+# a starts
+# b starts
+# c starts and ends
+# b ends
+# a ends</pre>
+    <div class="call c-idea"><b>Key idea</b><p>When a function is called, Python puts a new <b>frame</b> on top of a pile called the <b>call stack</b>. The frame holds that call's variables and where to go back to. When the function ends, its frame is removed and Python goes back to the frame below. <b>Last in, first out</b>, like a stack of plates.</p></div>
+    <div class="tbl"><table><tr><th>Moment</th><th>Call stack (top first)</th></tr>
+      <tr><td><code>a()</code> is called</td><td>a</td></tr>
+      <tr><td>a calls <code>b()</code></td><td>b → a</td></tr>
+      <tr><td>b calls <code>c()</code></td><td>c → b → a</td></tr>
+      <tr><td>c ends</td><td>b → a</td></tr>
+      <tr><td>b ends, then a ends</td><td>(empty)</td></tr>
+    </table></div>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b> and click <b>Next »</b>. Python Tutor draws the frames on the right side, growing and shrinking just like the table.</p></div>
+    <div class="call c-real"><b>Real world: answering a call while watching YouTube</b><p>You're watching a video. A call comes in, so the video pauses. During the call, you open WhatsApp to check an address. Close WhatsApp: back to the call. End the call: the video carries on from the same second. Each “pause and remember” is a frame.</p><p class="think"><b>Think:</b> What would happen if your phone forgot where the video was paused?</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>When something crashes, Python prints a <b>traceback</b>. It is the call stack at the moment of the crash, so read it from the bottom up to find which call failed. If functions keep calling each other forever, the pile gets too big and you get <code>RecursionError</code>.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p><b>Recursion</b> (a function calling itself) and <b>backtracking</b> both depend on the call stack. And the stack itself is a data structure you will build on Day 08.</p></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Scope: which variables can a function see?</h2>
+    <p class="sub">What happens inside a function stays inside.</p>
+    <div class="call c-prob"><b>Problem</b><p>Two functions both use a variable called <code>total</code>. Do they mix each other up?</p></div>
+<pre data-code data-predict>def shop_a():
+    total = 100
+    return total
+
+def shop_b():
+    total = 999
+    return total
+
+print(shop_a())    # 100
+print(shop_b())    # 999</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A variable created <b>inside</b> a function is <b>local</b>: it lives in that call's frame and disappears when the function ends. A variable created outside all functions is <b>global</b>. A function can <b>read</b> a global, but if it assigns to that name, it makes a new local one instead.</p></div>
+<pre data-code data-predict>score = 10            # global
+
+def play():
+    score = 50        # a NEW local score
+    print(score)
+
+play()          # 50
+print(score)    # 10 (the global didn't change)</pre>
+    <div class="call c-warn"><b>Common mistake</b><p>This crashes with <code>UnboundLocalError</code>: because the function assigns to <code>count</code>, Python treats it as local, but it has no value yet.</p></div>
+<pre data-code>count = 0
+def add_one():
+    count = count + 1    # UnboundLocalError
+add_one()</pre>
+    <p>The clean fix: pass the value in and return the new one: <code>def add_one(count): return count + 1</code>, then <code>count = add_one(count)</code>. Python also has a <code>global</code> keyword, but it makes code harder to follow, so avoid it.</p>
+    <div class="call c-real"><b>Real world: exam rooms</b><p>Every exam room has a student called “Rahul”. The Rahul in Room 1 and the Rahul in Room 2 are different people. Each room (function) has its own names, and they never clash.</p><p class="think"><b>Think:</b> Why is it useful that two functions can both use the name <code>i</code> safely?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_scope.asp">Scope <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Functions that change your list</h2>
+    <p class="sub">Remember Day 01's name tags? They matter here.</p>
+    <div class="call c-prob"><b>Problem</b><p>A function adds an item to a cart. You didn't return anything. Did the cart outside change?</p></div>
+<pre data-code data-predict>def add_item(cart, item):
+    cart.append(item)
+
+my_cart = ["milk"]
+add_item(my_cart, "bread")
+print(my_cart)    # ['milk', 'bread']</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Python passes a <b>name tag to the same object</b>, not a copy. Inside the function, <code>cart</code> and <code>my_cart</code> are two names for <b>one</b> list (just like <code>b = a</code> on Day 01). Changing a list inside a function changes it outside. This hidden change is called a <b>side effect</b>.</p></div>
+    <p>Numbers and text can't be changed (they are immutable), so a function can never change them outside:</p>
+<pre data-code data-predict>def add_ten(x):
+    x = x + 10
+
+n = 5
+add_ten(n)
+print(n)    # 5</pre>
+    <h3>The default list trap</h3>
+<pre data-code data-predict>def add_mark(mark, marks=[]):
+    marks.append(mark)
+    return marks
+
+print(add_mark(90))    # [90]
+print(add_mark(75))    # [90, 75]  (expected [75]!)</pre>
+    <div class="call c-warn"><b>Common mistake</b><p>The default <code>[]</code> is made <b>once</b>, when the function is defined, and then reused by every call. Use <code>None</code> instead and make a new list inside:</p></div>
+<pre data-code data-predict>def add_mark(mark, marks=None):
+    if marks is None:
+        marks = []
+    marks.append(mark)
+    return marks
+
+print(add_mark(90))    # [90]
+print(add_mark(75))    # [75]</pre>
+    <div class="call c-idea"><b>Pure functions</b><p>A <b>pure</b> function only uses its inputs and only gives back a return value. It never changes anything outside. Same input, same output, every time. Pure functions are the easiest to test and trust.</p></div>
+    <div class="call c-real"><b>Real world: the shared Google Doc</b><p>Sending someone a link to your Google Doc is like passing a list: if they edit it, your copy changes. Sending a PDF is like passing a number: they can scribble on theirs and yours stays the same.</p><p class="think"><b>Think:</b> If you want a function to work on a list without changing yours, what could you send it? (Hint: <code>my_cart.copy()</code>.)</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Sorting functions often change the list you give them. Knowing whether a function changes its input (like <code>list.sort()</code>) or returns a new one (like <code>sorted()</code>) avoids many wrong answers.</p></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Break the problem down</h2>
+    <p class="sub">Big problem, small functions.</p>
+    <div class="call c-prob"><b>Problem</b><p>Print every prime number between 1 and 30 whose digits add up to an <b>odd</b> number. Hard to write in one go. Easy if you split it.</p></div>
+<pre data-code data-predict>def is_prime(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def digit_sum(n):
+    total = 0
+    while n &gt; 0:
+        total += n % 10
+        n //= 10
+    return total
+
+for n in range(1, 31):
+    if is_prime(n) and digit_sum(n) % 2 == 1:
+        print(n, end=" ")
+print()
+# 3 5 7 23 29</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Ask: <b>what small questions do I need answered?</b> Here: “Is it prime?” and “What's its digit sum?”. Write one function per question, test each one alone, then join them. Each function does <b>one job</b> and has a clear name.</p></div>
+    <h3>Tiny functions: lambda</h3>
+<pre data-code data-predict>square = lambda x: x * x
+print(square(6))    # 36</pre>
+    <p>A <code>lambda</code> is a one-line function with no name of its own. It is handy for short jobs like sorting, which you'll see on Day 08. For anything longer, use <code>def</code>.</p>
+    <div class="call c-real"><b>Real world: a Swiggy order</b><p>One tap on “Place order” calls many small functions: check the address, check the restaurant is open, work out the bill, take the payment, find a delivery partner. Different teams build and test each one separately.</p><p class="think"><b>Think:</b> Break “book a train ticket” into 4 small functions. What would you name them?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>In interviews, saying “first I'll write a helper to check X” shows clear thinking. Most hard problems are a few easy helpers joined together.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_lambda.asp">Lambda <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Each one has starter code: write your code where it says <code># your code here</code>, then test with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Python Tutor is especially good today: it draws every frame.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Area calculator <span class="lvl">★☆☆</span></h3><p>Write three functions that <b>return</b> the area of a rectangle, a square and a circle (use <code>3.14</code> for π). Make <code>square_area</code> call <code>rect_area</code> instead of repeating the formula. Expected: <code>rect_area(4, 5)</code> → <code>20</code>, <code>square_area(3)</code> → <code>9</code>, <code>circle_area(10)</code> → <code>314.0</code></p>
+<pre data-code>def rect_area(length, width):
+    # your code here
+
+def square_area(side):
+    # your code here
+
+def circle_area(r):
+    # your code here
+
+print(rect_area(4, 5), square_area(3), circle_area(10))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Trace the calls <span class="lvl">★☆☆</span></h3><p>Write down what this prints and draw the call stack at the moment <code>double</code> runs. <b>Then</b> press ▶ Run to check.</p>
+<pre data-code data-predict>def double(x):
+    return x * 2
+
+def add_then_double(a, b):
+    total = a + b
+    return double(total)
+
+def report(a, b):
+    print("Start")
+    answer = add_then_double(a, b)
+    print("Answer:", answer)
+
+report(3, 4)
+# Start
+# Answer: 14</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Did my list change? <span class="lvl">★★☆</span></h3><p>Predict what each <code>print</code> shows, then run it. Explain in one line why <code>a</code> changed and <code>b</code> didn't.</p>
+<pre data-code data-predict>def change(nums, n):
+    nums.append(4)
+    n = n + 1
+
+a = [1, 2, 3]
+b = 10
+change(a, b)
+print(a)    # [1, 2, 3, 4]
+print(b)    # 10</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Fix the bug <span class="lvl">★★☆</span></h3><p>Each new student should get an empty subject list, but the second student also gets “Maths”. Find the bug and fix it. Expected after the fix: <code>['Maths']</code> then <code>['Physics']</code></p>
+<pre data-code>def new_student(subject, subjects=[]):
+    subjects.append(subject)
+    return subjects
+
+print(new_student("Maths"))
+print(new_student("Physics"))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Prime and factors toolkit <span class="lvl">★★☆</span></h3><p>Write <code>is_prime(n)</code> that returns True or False, and <code>factors(n)</code> that returns a list of all numbers that divide <code>n</code>. Then use them to print every prime up to 20. Expected: <code>factors(12)</code> → <code>[1, 2, 3, 4, 6, 12]</code>, primes up to 20 → <code>2 3 5 7 11 13 17 19</code>. Bonus: write <code>is_prime</code> using <code>factors</code>.</p>
+<pre data-code>def is_prime(n):
+    # your code here
+
+def factors(n):
+    # your code here
+
+print(factors(12))
+# print the primes up to 20 here</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Calculator from small functions <span class="lvl">★★☆</span></h3><p>Write <code>add</code>, <code>subtract</code>, <code>multiply</code> and <code>divide</code>, each returning its answer. <code>divide</code> must return <code>"Cannot divide by zero"</code> when <code>b</code> is 0. Then write <code>calculate(a, op, b)</code> that picks the right one for <code>"+"</code>, <code>"-"</code>, <code>"*"</code> or <code>"/"</code>. Test with <code>calculate(8, "+", 2)</code> → <code>10</code>, <code>calculate(8, "/", 2)</code> → <code>4.0</code>, <code>calculate(8, "/", 0)</code> and <code>calculate(8, "%", 2)</code>.</p>
+<pre data-code>def add(a, b):
+    # your code here
+
+# write subtract, multiply, divide and calculate
+
+print(calculate(8, "+", 2))</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Local or global? <span class="lvl">★★☆</span></h3><p>Predict all four lines, then run it.</p>
+<pre data-code data-predict>x = 5
+
+def f():
+    x = 10
+    return x
+
+def g():
+    return x + 1
+
+def h(x):
+    x = x * 3
+    return x
+
+print(f())     # 10
+print(g())     # 6
+print(h(x))    # 15
+print(x)       # 5</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Write <code>is_palindrome(n)</code> using a <code>reverse(n)</code> helper (reuse your Day 03 code). <b>B2.</b> Write <code>count_if(nums, check)</code> that counts the items where <code>check(item)</code> is True. Call it with <code>lambda x: x % 2 == 0</code>. <b>B3.</b> Write a function that calls itself to print a countdown from <code>n</code> to 1. What must it check so it doesn't run forever?</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone breaks down one real-world task.</p>
+    <h3>How to submit (before the Day 05 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 4 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-04</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and the error message. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: break down a real-world task</h3>
+    <div class="call c-real"><b>Your mission</b><p>Pick one thing an app does when you tap a button. Break it into <b>3 to 5 small functions</b>: give each a clear name, its inputs and what it returns. You don't need to write the full code, just the <code>def</code> lines and one-line comments. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> booking a movie ticket, sending a UPI payment, logging in with OTP, ordering on Zomato, uploading an Instagram story, booking an Uber, paying an electricity bill.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Task: Log in with OTP
+🧩 Functions:
+def send_otp(phone):          # returns the OTP sent
+def is_otp_correct(typed, sent):   # returns True/False
+def is_expired(sent_time, now):    # returns True/False
+def login(phone, typed):      # uses the three above</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>What is the difference between a parameter and an argument?</li>
+      <li>What does a function return if it has no <code>return</code>?</li>
+      <li>What is on the call stack while <code>c()</code> runs inside <code>b()</code> inside <code>a()</code>?</li>
+      <li>Why can a function change a list you pass it, but not a number?</li>
+      <li>Why is <code>def f(items=[])</code> a bug waiting to happen?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-04">
+      <li><label><input type="checkbox">All 7 challenges solved</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Call stack for challenge 2 drawn on paper</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world task breakdown posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-04</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
@@ -1021,7 +1375,7 @@ print("Alarm off")</pre>
     { id: 'day-01', title: 'Behind the Code: Data, Memory & Operators', topics: 'bits, objects, floats, operators', ready: true },
     { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, short-circuit, edge cases', ready: true },
     { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: true },
-    { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: false },
+    { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: true },
     { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: false },
     { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: false },
     { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: false },
