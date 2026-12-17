@@ -1368,6 +1368,810 @@ def login(phone, typed):      # uses the three above</pre>
   </div></section>
 </template>
 
+<template id="day-05">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">05</div>
+      <div>
+        <h1>Strings, Encoding &amp; Text Processing</h1>
+        <p>How text is stored, how to pick it apart, and how to work with it fast.</p>
+        <ul class="goals">
+          <li>Pick out letters and pieces with indexing and slicing</li>
+          <li>Know why a string can't be changed, and what to do instead</li>
+          <li>Count letters and compare words</li>
+          <li>Solve text problems with two pointers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Text inside</a><a href="#p2">2 · Index &amp; slice</a><a href="#p3">3 · Can't change</a><a href="#p4">4 · Compare &amp; count</a><a href="#p5">5 · join()</a><a href="#p6">6 · Two pointers</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>What text looks like inside</h2>
+    <p class="sub">A string is a row of characters, and each character is a number.</p>
+    <div class="call c-prob"><b>Problem</b><p>On Day 01 you saw that <code>'A'</code> is stored as 65. So how does a computer store “Hello”, or “നമസ്കാരം”, or 😀?</p></div>
+<pre data-code data-predict>print(ord("A"))      # 65
+print(ord("a"))      # 97
+print(chr(66))       # B
+print(len("Hello"))  # 5</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A string is a <b>sequence</b> of characters in order. Every character has a number called its <b>code point</b>. <code>ord()</code> gives the number, <code>chr()</code> gives the character back. <b>ASCII</b> covered only 128 English characters. <b>Unicode</b> gives a number to every character in every language, including emoji.</p></div>
+<pre data-code data-predict>print(len("😀"))                    # 1
+print(len("😀".encode("utf-8")))    # 4
+print(len("A".encode("utf-8")))     # 1</pre>
+    <p>To save a string in a file or send it over the internet, it is turned into bytes. The most common way is <b>UTF-8</b>: English letters take 1 byte, Malayalam letters take 3 and most emoji take 4.</p>
+    <div class="call c-real"><b>Real world: why SMS gets shorter</b><p>One SMS holds <b>160</b> plain English characters. Add a single emoji or Malayalam letter and the limit drops to <b>70</b>, because the phone switches to a bigger encoding for the whole message.</p><p class="think"><b>Think:</b> Why do you sometimes see boxes like □□□ instead of text in a message?</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p><code>"a" &lt; "b"</code> is True because 97 &lt; 98. And <code>"Z" &lt; "a"</code> is also True, because <b>all</b> capital letters (65 to 90) come before small letters (97 to 122).</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_strings.asp">Strings <small>W3Schools</small></a><a href="https://docs.python.org/3/howto/unicode.html">Unicode HOWTO <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Indexing and slicing</h2>
+    <p class="sub">Pick one character, or cut out a piece.</p>
+    <div class="call c-prob"><b>Problem</b><p>From <code>"PYTHON"</code>, get the first letter, the last letter and the word <code>"THO"</code>.</p></div>
+    <div class="tbl"><table><tr><th>Character</th><td>P</td><td>Y</td><td>T</td><td>H</td><td>O</td><td>N</td></tr>
+      <tr><th>Index</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+      <tr><th>Negative index</th><td>-6</td><td>-5</td><td>-4</td><td>-3</td><td>-2</td><td>-1</td></tr>
+    </table></div>
+<pre data-code data-predict>s = "PYTHON"
+print(s[0])      # P
+print(s[-1])     # N
+print(s[2:5])    # THO
+print(s[:2])     # PY
+print(s[3:])     # HON
+print(s[::-1])   # NOHTYP</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Counting starts at <b>0</b>. <code>-1</code> means the last character. A slice <code>s[start:stop]</code> works like <code>range()</code> on Day 03: the stop is <b>not</b> included. Leave out start or stop to go from the beginning or to the end. A third number is the step, so <code>[::-1]</code> walks backwards.</p></div>
+    <div class="call c-warn"><b>Common mistake</b><p><code>s[6]</code> on a 6-letter word gives <code>IndexError: string index out of range</code>. The last index is <code>len(s) - 1</code>. Slices never crash: <code>s[2:100]</code> just stops at the end.</p></div>
+    <h3>Loop over a string</h3>
+<pre data-code data-predict>word = "DSA"
+for i in range(len(word)):
+    print(i, word[i])
+# 0 D
+# 1 S
+# 2 A</pre>
+    <div class="call c-real"><b>Real world: your card number</b><p>Payment apps show <code>XXXX XXXX XXXX 4821</code>. That is just <code>card[-4:]</code>: the last 4 characters.</p><p class="think"><b>Think:</b> How would you get the first 4 digits of a phone number? The domain name after the @ in an email?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_strings_slicing.asp">Slicing <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Strings can't be changed</h2>
+    <p class="sub">You never edit a string. You make a new one.</p>
+    <div class="call c-prob"><b>Problem</b><p>A name was typed as <code>"rahul"</code>. Make the first letter capital.</p></div>
+<pre data-code>name = "rahul"
+name[0] = "R"    # TypeError: 'str' object does not support item assignment</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Strings are <b>immutable</b> (Day 01). You can't change a character in place. Instead, build a <b>new</b> string and point the name at it.</p></div>
+<pre data-code data-predict>name = "rahul"
+name = "R" + name[1:]
+print(name)                 # Rahul
+print("rahul".capitalize()) # Rahul</pre>
+    <h3>Useful string methods</h3>
+    <p>Every method returns a <b>new</b> string. The original stays the same.</p>
+<pre data-code data-predict>s = "  Hello World  "
+print(s.strip())               # Hello World
+print(s.lower().strip())       # hello world
+print("a,b,c".split(","))      # ['a', 'b', 'c']
+print("banana".count("a"))     # 3
+print("banana".find("n"))      # 2
+print("banana".replace("a", "o"))  # bonono
+print("abc123".isdigit())      # False
+print("Hello".startswith("He"))  # True</pre>
+    <div class="call c-warn"><b>Common mistake</b><p><code>s.upper()</code> on its own line does nothing useful: it makes a new string and throws it away. Write <code>s = s.upper()</code> to keep it.</p></div>
+    <div class="call c-real"><b>Real world: login forms</b><p>When you type your email with a space at the end or in capitals, good apps still log you in. They do <code>email.strip().lower()</code> before checking.</p><p class="think"><b>Think:</b> Should an app also <code>.lower()</code> your password? Why not?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Because strings can't change, many text problems first turn the string into a <b>list</b> of characters (<code>list(s)</code>), change the list, then join it back.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_ref_string.asp">String methods <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Comparing words and counting letters</h2>
+    <p class="sub">Dictionary order, and how often each letter appears.</p>
+    <div class="call c-prob"><b>Problem</b><p>Your contacts list is in alphabetical order. How does Python decide that “Anu” comes before “Arun”?</p></div>
+<pre data-code data-predict>print("Anu" &lt; "Arun")     # True
+print("apple" &lt; "apply")  # True
+print("cat" &lt; "catch")    # True
+print("Zoo" &lt; "apple")    # True</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Python compares strings <b>letter by letter</b>, like a dictionary, using each character's number. The first different letter decides. If one word runs out first, the shorter one is smaller. This is called <b>lexicographic order</b>.</p></div>
+    <h3>Counting each letter</h3>
+<pre data-code data-predict>word = "banana"
+counts = {}
+for ch in word:
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts)    # {'b': 1, 'a': 3, 'n': 2}</pre>
+    <p>A <b>dictionary</b> stores pairs: a letter and its count. <code>counts.get(ch, 0)</code> means “the count so far, or 0 if this letter is new”. It is a counter from Day 03, one for each letter. You'll study dictionaries properly on Day 07.</p>
+    <div class="call c-real"><b>Real world: Wordle and word games</b><p>To score your guess, a word game counts how many times each letter appears in the answer. That's how it knows whether to show a second yellow box for a repeated letter.</p><p class="think"><b>Think:</b> “listen” and “silent” have the same letter counts. What do we call such words?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Letter counting solves a whole family of problems: anagrams, the first non-repeating letter, the most common word and more.</p></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Building strings fast with join()</h2>
+    <p class="sub">Adding one piece at a time can be slow.</p>
+    <div class="call c-prob"><b>Problem</b><p>Build the text <code>"1,2,3,4,5"</code> from the numbers 1 to 5.</p></div>
+<pre data-code data-predict>result = ""
+for i in range(1, 6):
+    result = result + str(i) + ","
+print(result)          # 1,2,3,4,5,
+print(result[:-1])     # 1,2,3,4,5</pre>
+<pre data-code data-predict>parts = []
+for i in range(1, 6):
+    parts.append(str(i))
+print(",".join(parts))   # 1,2,3,4,5</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Since strings can't change, <code>result + "x"</code> makes a <b>brand new</b> string and copies everything into it. Doing that in a loop copies the text again and again: up to O(n²) work (Day 03). Collecting the pieces in a list and calling <code>"sep".join(list)</code> once builds the string in one go: O(n). It also puts the separator only <b>between</b> items, so no extra comma at the end.</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Python is sometimes clever enough to speed up <code>+=</code> on strings, so small tests may look the same. Don't rely on it. <code>join()</code> is fast everywhere, and every Python programmer expects to see it.</p></div>
+    <div class="call c-real"><b>Real world: Excel and CSV files</b><p>When an app exports your marks to a CSV file, each row is made with <code>",".join(values)</code>. Reading it back uses <code>line.split(",")</code>. <code>split</code> and <code>join</code> are opposites.</p><p class="think"><b>Think:</b> What does <code>" ".join("hello world".split()[::-1])</code> give? Guess, then run it.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/ref_string_join.asp">join() <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Two pointers</h2>
+    <p class="sub">Look from both ends at once.</p>
+    <div class="call c-prob"><b>Problem</b><p>Is <code>"racecar"</code> a palindrome? <code>s == s[::-1]</code> works, but it makes a whole reversed copy. Can we check without one?</p></div>
+<pre data-code data-predict>s = "racecar"
+left = 0
+right = len(s) - 1
+is_pal = True
+while left &lt; right:
+    if s[left] != s[right]:
+        is_pal = False
+        break
+    left += 1
+    right -= 1
+print(is_pal)    # True</pre>
+    <div class="tbl"><table><tr><th>Round</th><th><code>left</code></th><th><code>right</code></th><th>Compare</th></tr>
+      <tr><td>1</td><td>0</td><td>6</td><td>r = r ✓</td></tr>
+      <tr><td>2</td><td>1</td><td>5</td><td>a = a ✓</td></tr>
+      <tr><td>3</td><td>2</td><td>4</td><td>c = c ✓</td></tr>
+      <tr><td colspan="4"><code>left</code> = 3, <code>right</code> = 3: they meet, so stop. It's a palindrome.</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>Put one pointer (an index) at the <b>start</b> and one at the <b>end</b>. Compare, then move them towards each other. Stop as soon as something doesn't match. This uses no extra copy, and it often stops early.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b> and change <code>s</code> to <code>"rocket"</code>. In how many rounds does it stop? Then try <code>"abba"</code>, which has an even length.</p></div>
+    <div class="call c-real"><b>Real world: two people searching a train</b><p>Looking for a friend in a long train? You start from the engine end and your friend from the last coach. You meet in the middle, and nobody checks the same coach twice.</p><p class="think"><b>Think:</b> How would you reverse a list of characters in place using two pointers and swapping (Day 01)?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Two pointers is one of the most used interview patterns: palindromes, reversing, pair sums in sorted lists, removing duplicates and more.</p></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Write each answer as a <b>function</b> (Day 04), then test it with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Challenge 7 measures time, so run it in Programiz or Pydroid, not Python Tutor.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Reverse without slicing <span class="lvl">★☆☆</span></h3><p>Return the reversed string <b>without</b> <code>[::-1]</code> or <code>reversed()</code>. Use a loop. Test with <code>"hello"</code>, <code>"a"</code> and <code>""</code>. Expected for "hello": <code>olleh</code></p>
+<pre data-code>def reverse(s):
+    # your code here
+
+print(reverse("hello"))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Palindrome with two pointers <span class="lvl">★☆☆</span></h3><p>Return True or False using two pointers. Ignore capitals, so <code>"Madam"</code> counts. Test with <code>"Madam"</code>, <code>"abba"</code>, <code>"rocket"</code> and <code>"a"</code>. Expected for "Madam": <code>True</code></p>
+<pre data-code>def is_palindrome(s):
+    # your code here
+
+print(is_palindrome("Madam"))</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Anagram check <span class="lvl">★★☆</span></h3><p>Two words are anagrams if they use exactly the same letters the same number of times. Use letter counting from Part 4. Test with <code>"listen", "silent"</code> (True), <code>"rat", "car"</code> (False) and <code>"aab", "abb"</code> (False).</p>
+<pre data-code>def is_anagram(a, b):
+    # your code here
+
+print(is_anagram("listen", "silent"))</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>First non-repeating letter <span class="lvl">★★☆</span></h3><p>Return the first letter that appears only once, or <code>None</code> if there isn't one. Hint: count first, then loop over the word again. Test with <code>"swiss"</code> → <code>w</code>, <code>"aabbcc"</code> → <code>None</code> and <code>"python"</code> → <code>p</code>.</p>
+<pre data-code>def first_unique(s):
+    # your code here
+
+print(first_unique("swiss"))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>String compression <span class="lvl">★★☆</span></h3><p>Replace each run of the same letter with the letter and how many times it repeats. Use <code>join()</code> to build the answer. Test with <code>"aaabbc"</code> → <code>a3b2c1</code>, <code>"abc"</code> → <code>a1b1c1</code> and <code>"zzzz"</code> → <code>z4</code>.</p>
+<pre data-code>def compress(s):
+    # your code here
+
+print(compress("aaabbc"))</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Longest word <span class="lvl">★☆☆</span></h3><p>Return the longest word in a sentence. If two words tie, return the first one. Use <code>split()</code> but not <code>max()</code>. Test with <code>"I love data structures"</code> → <code>structures</code>, <code>"cat dog"</code> → <code>cat</code>.</p>
+<pre data-code>def longest_word(sentence):
+    # your code here
+
+print(longest_word("I love data structures"))</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>+ versus join() <span class="lvl">★★☆</span></h3><p>Run this with <code>n</code> = 10,000, 100,000 and 1,000,000. Write down both times each time. Which grows faster? The times depend on your phone or laptop, so your numbers will be different from your friends'.</p>
+<pre data-code>import time
+n = 100000
+
+start = time.time()
+s = ""
+for i in range(n):
+    s = s + "x"
+print("+    :", round(time.time() - start, 4), "seconds")
+
+start = time.time()
+s = "".join(["x" for i in range(n)])
+print("join :", round(time.time() - start, 4), "seconds")</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Reverse the <b>words</b> in a sentence: <code>"I love Python"</code> → <code>"Python love I"</code>. <b>B2.</b> Check a palindrome sentence, ignoring spaces and punctuation: <code>"Never odd or even"</code> → True. <b>B3.</b> Caesar cipher: shift every letter 3 places using <code>ord()</code> and <code>chr()</code>, so <code>"abc xyz"</code> → <code>"def abc"</code>.</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone finds one real-world text problem.</p>
+    <h3>How to submit (before the Day 06 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 5 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-05</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and the error message. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: find a real-world text problem</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find one place where an app <b>checks, cleans or changes text</b>. Write a small Python function that does it and post it in the WhatsApp group. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> hiding a card number, checking a strong password, making a username from a name, counting words in an essay, a hashtag, an email check, an IFSC code, a vehicle number plate, initials from a full name.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Payment app
+✂️ Text job: Hide all but the last 4 digits of a card
+🐍 Python:
+def mask(card):
+    return "X" * (len(card) - 4) + card[-4:]
+
+print(mask("4111222233334821"))</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>What do <code>s[-1]</code>, <code>s[1:4]</code> and <code>s[::-1]</code> give for <code>"PYTHON"</code>?</li>
+      <li>Why does <code>name[0] = "R"</code> give an error?</li>
+      <li>Why is <code>"Zoo" &lt; "apple"</code> True?</li>
+      <li>Why is <code>join()</code> better than <code>+</code> inside a loop?</li>
+      <li>When do the two pointers stop in a palindrome check?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-05">
+      <li><label><input type="checkbox">All 7 challenges solved, each as a function</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Challenge 7 timings written down for all three sizes</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world text problem posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-05</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
+<template id="day-06">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">06</div>
+      <div>
+        <h1>Lists, Dynamic Arrays &amp; Memory Management</h1>
+        <p>How a list really works, which jobs are fast or slow, and how to avoid copy bugs.</p>
+        <ul class="goals">
+          <li>Know why reading <code style="background:#fff2;color:#fff;border-color:#fff4">a[i]</code> is fast and inserting at the front is slow</li>
+          <li>Write short loops with list comprehensions, <code style="background:#fff2;color:#fff;border-color:#fff4">enumerate</code> and <code style="background:#fff2;color:#fff;border-color:#fff4">zip</code></li>
+          <li>Copy lists the right way</li>
+          <li>Use prefix sums to answer questions fast</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Inside a list</a><a href="#p2">2 · Fast &amp; slow</a><a href="#p3">3 · Short loops</a><a href="#p4">4 · Copies</a><a href="#p5">5 · 2D lists</a><a href="#p6">6 · Prefix sums</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>What a list looks like inside</h2>
+    <p class="sub">A row of numbered slots, each holding a name tag.</p>
+    <div class="call c-prob"><b>Problem</b><p>A list can hold <code>[10, "hi", 3.5, [1, 2]]</code>: different types, all together. And it can grow as long as you want. How?</p></div>
+<pre data-code data-predict>marks = [45, 82, 30]
+print(marks[0])       # 45
+marks.append(67)
+print(marks)          # [45, 82, 30, 67]
+print(len(marks))     # 4</pre>
+    <div class="call c-idea"><b>Key idea</b><p>An <b>array</b> is a row of slots placed side by side in memory, all the same size. A Python list is a <b>dynamic array</b>: each slot holds a <b>reference</b> (a name tag from Day 01) to an object, so any type fits. When the slots run out, Python quietly moves everything to a <b>bigger</b> row, with extra room for later.</p></div>
+    <div class="call c-real"><b>Real world: a bus with seat numbers</b><p>Seats are numbered and side by side, so the conductor goes straight to seat 23 without checking seats 1 to 22. When the bus is full, a bigger bus comes and everyone moves across, with some empty seats left for new passengers.</p><p class="think"><b>Think:</b> Why not get a bus with exactly one extra seat each time someone new arrives?</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Moving to a bigger row costs a lot, but Python grows the row by a fraction of its size each time, so it happens rarely. On average, <code>append</code> is still O(1). Challenge 6 lets you watch it happen.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_lists.asp">Lists <small>W3Schools</small></a><a href="https://www.programiz.com/dsa/array">Arrays <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Which list jobs are fast, and which are slow</h2>
+    <p class="sub">Same list, very different costs.</p>
+    <div class="call c-prob"><b>Problem</b><p>A queue has 1,000 people. Adding someone at the <b>end</b> is easy. Adding someone at the <b>front</b> means everyone steps back one place. A list works the same way.</p></div>
+<pre data-code data-predict>q = ["B", "C", "D"]
+q.append("E")      # add at the end: nobody moves
+q.insert(0, "A")   # add at the front: everyone shifts right
+print(q)           # ['A', 'B', 'C', 'D', 'E']
+q.pop(0)           # remove from the front: everyone shifts left
+print(q)           # ['B', 'C', 'D', 'E']</pre>
+    <div class="tbl"><table><tr><th>Job</th><th>Code</th><th>Cost</th><th>Why</th></tr>
+      <tr><td>Read or change one item</td><td><code>a[i]</code></td><td><b>O(1)</b></td><td>jump straight to slot i</td></tr>
+      <tr><td>Add or remove at the end</td><td><code>a.append(x)</code>, <code>a.pop()</code></td><td><b>O(1)</b></td><td>nobody else moves</td></tr>
+      <tr><td>Add or remove at the front or middle</td><td><code>a.insert(0, x)</code>, <code>a.pop(0)</code></td><td><b>O(n)</b></td><td>everything after it shifts</td></tr>
+      <tr><td>Search for a value</td><td><code>x in a</code>, <code>a.index(x)</code></td><td><b>O(n)</b></td><td>checks one by one</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>Work at the <b>end</b> of a list whenever you can. If you often need the front, a different structure is better (a queue, on Day 08).</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>A program that calls <code>pop(0)</code> inside a loop looks O(n) but is really O(n²). Knowing the cost of each operation is how you spot hidden slow code.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://wiki.python.org/moin/TimeComplexity">Time complexity of list operations <small>Python wiki</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Short, clear loops</h2>
+    <p class="sub">List comprehensions, enumerate, zip, map and filter.</p>
+    <div class="call c-prob"><b>Problem</b><p>Make a list of the squares of 1 to 5. With a normal loop it takes three lines.</p></div>
+<pre data-code data-predict>squares = []
+for x in range(1, 6):
+    squares.append(x * x)
+print(squares)    # [1, 4, 9, 16, 25]
+
+squares = [x * x for x in range(1, 6)]
+print(squares)    # [1, 4, 9, 16, 25]
+
+evens = [x for x in range(10) if x % 2 == 0]
+print(evens)      # [0, 2, 4, 6, 8]</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>list comprehension</b> <code>[what for item in list if condition]</code> builds a new list in one line. Read it as “give me <i>what</i>, for each item, if the condition is True”.</p></div>
+    <h3>enumerate: position and value together</h3>
+<pre data-code data-predict>names = ["Anu", "Rahul", "Sara"]
+for i, name in enumerate(names, start=1):
+    print(i, name)
+# 1 Anu
+# 2 Rahul
+# 3 Sara</pre>
+    <h3>zip: walk two lists side by side</h3>
+<pre data-code data-predict>names = ["Anu", "Rahul", "Sara"]
+marks = [82, 45, 91]
+for name, m in zip(names, marks):
+    print(name, m)
+# Anu 82
+# Rahul 45
+# Sara 91</pre>
+    <h3>map and filter</h3>
+<pre data-code data-predict>prices = [100, 250, 40]
+print(list(map(lambda p: p * 2, prices)))           # [200, 500, 80]
+print(list(filter(lambda p: p &gt;= 100, prices)))     # [100, 250]</pre>
+    <p><code>map</code> applies a function to every item. <code>filter</code> keeps only items where the function says True. A list comprehension can do both, and most Python programmers find it easier to read.</p>
+    <div class="call c-warn"><b>Common mistake</b><p><code>map</code> and <code>filter</code> give back a lazy object, not a list. <code>print(map(...))</code> shows something like <code>&lt;map object at 0x...&gt;</code>. Wrap it in <code>list()</code> to see the values.</p></div>
+    <div class="call c-real"><b>Real world: the class result sheet</b><p>A teacher has a list of names and a list of marks. <code>zip</code> puts each name next to its mark. A comprehension with <code>if m &gt;= 40</code> gives the pass list.</p><p class="think"><b>Think:</b> Write one line that gives the names of everyone who scored 80 or more.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_lists_comprehension.asp">List comprehension <small>W3Schools</small></a><a href="https://www.programiz.com/python-programming/methods/built-in/zip">zip() <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Copies: same list or a new one?</h2>
+    <p class="sub">Day 01's shared shopping cart, again.</p>
+    <div class="call c-prob"><b>Problem</b><p>You want a backup of your list before changing it. You wrote <code>backup = marks</code>. Then you changed <code>marks</code>, and the backup changed too!</p></div>
+<pre data-code data-predict>marks = [45, 82, 30]
+backup = marks          # same list, two names
+copy = marks.copy()     # a new list
+marks.append(99)
+print(backup)    # [45, 82, 30, 99]
+print(copy)      # [45, 82, 30]</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>b = a</code> is an <b>alias</b>: one list, two names. <code>a.copy()</code>, <code>a[:]</code> and <code>list(a)</code> make a <b>shallow copy</b>: a new list whose slots point to the <b>same</b> objects. For lists inside lists, use <code>copy.deepcopy(a)</code> to copy everything all the way down.</p></div>
+<pre data-code data-predict>import copy
+a = [[1, 2], [3, 4]]
+shallow = a.copy()
+deep = copy.deepcopy(a)
+a[0].append(99)
+print(shallow)    # [[1, 2, 99], [3, 4]]
+print(deep)       # [[1, 2], [3, 4]]</pre>
+    <div class="tbl"><table><tr><th>Way</th><th>New outer list?</th><th>New inner lists?</th></tr>
+      <tr><td><code>b = a</code></td><td>No</td><td>No</td></tr>
+      <tr><td><code>a.copy()</code>, <code>a[:]</code></td><td>Yes</td><td>No</td></tr>
+      <tr><td><code>copy.deepcopy(a)</code></td><td>Yes</td><td>Yes</td></tr>
+    </table></div>
+    <h3>Change in place, or make a new list?</h3>
+<pre data-code data-predict>a = [3, 1, 2]
+b = sorted(a)     # new list, a is unchanged
+print(a, b)       # [3, 1, 2] [1, 2, 3]
+a.sort()          # changes a itself, returns None
+print(a)          # [1, 2, 3]</pre>
+    <div class="call c-warn"><b>Common mistake</b><p><code>a = a.sort()</code> makes <code>a</code> become <code>None</code>, because in-place methods return nothing. Use either <code>a.sort()</code> or <code>a = sorted(a)</code>.</p></div>
+    <div class="call c-real"><b>Real world: Google Sheets “Make a copy”</b><p>Sharing a sheet link is an alias: everyone edits the same sheet. “Make a copy” gives you your own. But if the sheet links to an image in Drive, your copy still points to the <b>same</b> image: that's a shallow copy.</p></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>2D lists and the shared-row bug</h2>
+    <p class="sub">Lists inside lists: grids, seats and game boards.</p>
+    <div class="call c-prob"><b>Problem</b><p>Make a 3 × 3 board of zeros and put an X in the top-left corner. Why does the X appear in <b>every</b> row?</p></div>
+<pre data-code data-predict>board = [[0] * 3] * 3
+board[0][0] = "X"
+print(board)    # [['X', 0, 0], ['X', 0, 0], ['X', 0, 0]]</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>[row] * 3</code> copies the <b>reference</b> three times, not the row. All three “rows” are name tags on the <b>same</b> list. Build each row separately with a comprehension:</p></div>
+<pre data-code data-predict>board = [[0] * 3 for _ in range(3)]
+board[0][0] = "X"
+print(board)    # [['X', 0, 0], [0, 0, 0], [0, 0, 0]]
+print(board[0][0], board[2][1])    # X 0</pre>
+    <p><code>board[r][c]</code> means row <code>r</code>, column <code>c</code>. Loop over a grid with a nested loop (Day 03).</p>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b> on the buggy board. Python Tutor draws three arrows pointing at <b>one</b> row. Then run the fixed version and see three separate rows.</p></div>
+    <div class="call c-real"><b>Real world: cinema seat booking</b><p>A seat map is a 2D list. With the shared-row bug, booking seat A1 would also book B1, C1 and every other first seat in the hall.</p><p class="think"><b>Think:</b> How would you count the free seats in a 2D seat map?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Grids appear in maze, game board, image and dynamic programming problems. This bug is famous because it doesn't crash; it just gives wrong answers.</p></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Prefix sums: add once, answer fast</h2>
+    <p class="sub">Do the work up front so every question is quick.</p>
+    <div class="call c-prob"><b>Problem</b><p>A shop has daily sales for a month. The owner keeps asking: “What were sales from day 5 to day 20?” Adding up 16 numbers for every question is slow when there are thousands of questions.</p></div>
+<pre data-code data-predict>sales = [3, 1, 4, 1, 5, 9]
+prefix = [0]
+for s in sales:
+    prefix.append(prefix[-1] + s)
+print(prefix)    # [0, 3, 4, 8, 9, 14, 23]
+
+# sum of sales[1] to sales[4] (both included)
+print(prefix[5] - prefix[1])    # 11</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>prefix[i]</code> holds the total of the first <code>i</code> items. The sum of items <code>l</code> to <code>r</code> is <code>prefix[r + 1] - prefix[l]</code>: one subtraction, O(1), however long the range. Building the prefix list once costs O(n).</p></div>
+    <div class="tbl"><table><tr><th>Way</th><th>One question</th><th>1,000 questions on 1,000 days</th></tr>
+      <tr><td>Add the range each time</td><td>up to O(n)</td><td>up to 1,000,000 additions</td></tr>
+      <tr><td>Prefix sums</td><td>O(1)</td><td>about 2,000 steps</td></tr>
+    </table></div>
+    <div class="call c-real"><b>Real world: your bank passbook</b><p>The passbook shows the <b>balance</b> after every entry: a prefix sum. To know how much you spent between two dates, subtract the two balances. No need to add every entry again.</p><p class="think"><b>Think:</b> How would you use a prefix sum to find the total steps you walked between Monday and Thursday?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Prefix sums turn many O(n²) “sum of a range” problems into O(n). Together with two pointers (Day 05), they are basic tools for array problems.</p></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Write each answer as a <b>function</b>, then test it with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Run challenge 6 in Programiz or Pydroid, not Python Tutor.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Largest and second largest <span class="lvl">★★☆</span></h3><p>Find both in <b>one</b> loop, without <code>sort()</code>, <code>sorted()</code> or <code>max()</code>. The second largest must be <b>different</b> from the largest; return <code>None</code> for it if there isn't one. Test with <code>[12, 45, 7, 45, 30]</code> → <code>(45, 30)</code>, <code>[5, 5, 5]</code> → <code>(5, None)</code> and <code>[-3, -1, -2]</code> → <code>(-1, -2)</code>.</p>
+<pre data-code>def top_two(nums):
+    # your code here
+
+print(top_two([12, 45, 7, 45, 30]))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Reverse in place <span class="lvl">★☆☆</span></h3><p>Reverse the list <b>itself</b> using two pointers and swapping. Don't use <code>[::-1]</code>, <code>reverse()</code> or a second list. Test with <code>[1, 2, 3, 4, 5]</code>, <code>[1, 2]</code> and <code>[]</code>.</p>
+<pre data-code>def reverse_in_place(a):
+    # your code here
+
+nums = [1, 2, 3, 4, 5]
+reverse_in_place(nums)
+print(nums)    # should print [5, 4, 3, 2, 1]</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Move zeros to the end <span class="lvl">★★☆</span></h3><p>Move every 0 to the end and keep the other numbers in their order. Try to do it in place. Test with <code>[0, 1, 0, 3, 12]</code> → <code>[1, 3, 12, 0, 0]</code>, <code>[0, 0, 1]</code> and <code>[1, 2, 3]</code>.</p>
+<pre data-code>def move_zeros(a):
+    # your code here
+
+nums = [0, 1, 0, 3, 12]
+move_zeros(nums)
+print(nums)</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Rotate by K <span class="lvl">★★☆</span></h3><p>Move every item <code>k</code> places to the right; items that fall off the end come back at the front. Hint: <code>k % len(a)</code> handles a big k. Test with <code>[1, 2, 3, 4, 5]</code> and k = 2 → <code>[4, 5, 1, 2, 3]</code>, k = 5 and k = 7.</p>
+<pre data-code>def rotate(a, k):
+    # your code here (return a new list)
+
+print(rotate([1, 2, 3, 4, 5], 2))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Prefix sum and range sum <span class="lvl">★☆☆</span></h3><p>Write <code>build_prefix(a)</code> and <code>range_sum(prefix, l, r)</code>. Test with <code>a = [2, 4, 6, 8, 10]</code>: <code>range_sum(p, 1, 3)</code> → <code>18</code>, <code>range_sum(p, 0, 4)</code> → <code>30</code>, <code>range_sum(p, 2, 2)</code> → <code>6</code>.</p>
+<pre data-code>def build_prefix(a):
+    # your code here
+
+def range_sum(prefix, l, r):
+    # your code here
+
+p = build_prefix([2, 4, 6, 8, 10])
+print(range_sum(p, 1, 3))</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Watch a list grow <span class="lvl">★★☆</span></h3><p>Run this. <code>sys.getsizeof</code> gives the list's size in bytes. Notice the size does <b>not</b> change with every append; it jumps now and then. At which lengths did it jump? Your numbers may be different from your friends' on a different Python version.</p>
+<pre data-code>import sys
+a = []
+last = sys.getsizeof(a)
+print("length 0:", last, "bytes")
+for i in range(1, 30):
+    a.append(i)
+    size = sys.getsizeof(a)
+    if size != last:
+        print("length", len(a), ":", size, "bytes")
+        last = size</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Fix the seat map <span class="lvl">★★☆</span></h3><p>Booking seat (0, 1) also books it in every row. Find the bug, explain it in one line, and fix it. Expected after the fix: only row 0 has a <code>1</code>.</p>
+<pre data-code>seats = [[0] * 4] * 3
+seats[0][1] = 1
+for row in seats:
+    print(row)</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Rotate in place using the “reverse three times” trick: reverse all, then reverse the first k, then the rest. <b>B2.</b> Turn a 3 × 3 grid sideways (transpose) using <code>zip(*grid)</code>, then without it. <b>B3.</b> Find the longest run of days where sales went up every day.</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone finds one real-world list.</p>
+    <h3>How to submit (before the Day 07 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 6 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-06</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and the error message. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: find a real-world list</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find one <b>list</b> an app keeps (or a <b>grid</b>, for 2D). Say what it holds and one job the app does on it: add at the end, remove from the front, search, sort or sum. Say whether that job is fast or slow on a Python list. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> a Spotify playlist, a WhatsApp chat, a train's coaches, a hospital token queue, a calendar month, a chessboard, Candy Crush, recent calls, a cart.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Spotify playlist
+📋 List: songs = ["Song A", "Song B", "Song C"]
+⚙️ Job: add a song to the end of the queue
+🐍 Python: songs.append("Song D")
+⏱️ Cost: O(1), fast, nobody moves</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>Why is <code>a[500]</code> as fast as <code>a[0]</code>?</li>
+      <li>Why is <code>a.insert(0, x)</code> slow on a long list?</li>
+      <li>What is the difference between <code>b = a</code>, <code>a.copy()</code> and <code>copy.deepcopy(a)</code>?</li>
+      <li>Why does <code>[[0] * 3] * 3</code> cause a bug?</li>
+      <li>How do you get the sum of items 2 to 5 from a prefix list?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-06">
+      <li><label><input type="checkbox">All 7 challenges solved, each as a function</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Challenge 6 jump lengths written down</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world list posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-06</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
+<template id="day-07">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">07</div>
+      <div>
+        <h1>Hashing, Dictionaries, Sets &amp; Tuples</h1>
+        <p>How Python finds things almost instantly, and how to pick the right container.</p>
+        <ul class="goals">
+          <li>Store and look up pairs with a dictionary</li>
+          <li>Understand hashing: why lookups are fast</li>
+          <li>Remove duplicates and test membership with a set</li>
+          <li>Turn slow O(n²) solutions into O(n)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Dictionaries</a><a href="#p2">2 · Hashing</a><a href="#p3">3 · Sets</a><a href="#p4">4 · Tuples &amp; keys</a><a href="#p5">5 · Counting tools</a><a href="#p6">6 · Pick the right one</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>Dictionaries: look things up by name</h2>
+    <p class="sub">A list finds by position. A dictionary finds by key.</p>
+    <div class="call c-prob"><b>Problem</b><p>You have the phone numbers of 500 friends in a list. To find Sara's number you check one by one: O(n). Your phone's contacts app does it instantly. How?</p></div>
+<pre data-code data-predict>phone = {"Anu": "98470", "Sara": "90370", "Rahul": "94460"}
+print(phone["Sara"])       # 90370
+phone["Vivek"] = "70120"   # add a new pair
+phone["Anu"] = "11111"     # change a value
+print(len(phone))          # 4
+print("Rahul" in phone)    # True</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>dictionary</b> (<code>dict</code>) stores <b>key: value</b> pairs. You look up a value by its key, not by its position. Keys are unique: setting an existing key replaces its value. Finding, adding and removing by key are all about <b>O(1)</b> on average.</p></div>
+    <h3>Looping and safe lookups</h3>
+<pre data-code data-predict>stock = {"pen": 10, "book": 0, "bag": 3}
+for item, qty in stock.items():
+    print(item, qty)
+# pen 10
+# book 0
+# bag 3
+print(stock.get("eraser", "not sold here"))   # not sold here</pre>
+    <div class="call c-warn"><b>Common mistake</b><p><code>stock["eraser"]</code> crashes with <code>KeyError: 'eraser'</code> if the key isn't there. Use <code>stock.get("eraser", default)</code> or check <code>"eraser" in stock</code> first.</p></div>
+    <div class="call c-real"><b>Real world: your student ID</b><p>The college office types your register number and your whole record appears. They don't scroll through every student. The register number is the <b>key</b>; your record is the <b>value</b>.</p><p class="think"><b>Think:</b> What would be a good key for a library book? For a train ticket?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_dictionaries.asp">Dictionaries <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Hashing: the trick behind the speed</h2>
+    <p class="sub">Turn a key into a slot number, then jump straight there.</p>
+    <div class="call c-prob"><b>Problem</b><p>Day 06 showed that a list can jump straight to slot 23. But <code>"Sara"</code> isn't a number. How does Python know which slot holds Sara?</p></div>
+<pre data-code>print(hash("Sara"))   # a big number (it changes each time Python starts)
+print(hash(42))       # 42</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>hash function</b> turns a key into a number. Python uses that number to pick a slot in a hidden array: roughly <code>hash(key) % number_of_slots</code>. To find the key later, it does the same maths and goes straight to that slot. No searching.</p></div>
+    <p>Here is a toy version with 8 slots, using the sum of letter codes as the “hash”:</p>
+<pre data-code data-predict>def toy_hash(word, slots=8):
+    return sum(ord(ch) for ch in word) % slots
+
+print(toy_hash("Anu"))     # 4
+print(toy_hash("Sara"))    # 7
+print(toy_hash("Rahul"))   # 4  (same slot as "Anu"!)
+print(toy_hash("Nua"))     # 4  (same letters, same slot)</pre>
+    <div class="call c-idea"><b>Collisions</b><p>Two keys can land in the same slot: a <b>collision</b>. Python handles it by trying another slot, then checking the key really matches. With a good hash function and enough empty slots, collisions are rare, so lookups stay O(1) <b>on average</b>. In the very rare worst case, when many keys collide, a lookup can take O(n).</p></div>
+    <div class="call c-real"><b>Real world: the cloakroom token</b><p>At a wedding hall cloakroom, you get token number 37. Collecting your bag later, they go straight to hook 37. If two bags end up on one hook (a collision), they check the name tag.</p><p class="think"><b>Think:</b> Why is my toy hash a bad one? (Hint: “Anu” and “Nua” have the same letters.)</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Hashing is the most common way to speed up a slow solution. “Can I remember what I've seen in a dict or set?” is a question to ask on almost every problem.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.programiz.com/dsa/hash-table">Hash table <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Sets: unique items, fast membership</h2>
+    <p class="sub">A dictionary with keys only.</p>
+    <div class="call c-prob"><b>Problem</b><p>100 students registered, but some registered twice. How many <b>different</b> students are there?</p></div>
+<pre data-code data-predict>names = ["Anu", "Sara", "Anu", "Rahul", "Sara"]
+unique = set(names)
+print(len(unique))        # 3
+print("Sara" in unique)   # True</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>set</b> keeps each item only once and has <b>no order</b>. It uses hashing like a dictionary, so <code>x in s</code> is about O(1). On a list, <code>x in a</code> is O(n).</p></div>
+    <h3>Set maths</h3>
+<pre data-code data-predict>python = {"Anu", "Sara", "Rahul"}
+java = {"Sara", "Vivek"}
+print(sorted(python &amp; java))   # ['Sara']                          (in both)
+print(sorted(python | java))   # ['Anu', 'Rahul', 'Sara', 'Vivek']  (in either)
+print(sorted(python - java))   # ['Anu', 'Rahul']                  (only Python)</pre>
+    <p>We used <code>sorted()</code> only to print them in a fixed order, because sets have no order of their own.</p>
+    <div class="call c-warn"><b>Common mistake</b><p><code>{}</code> is an empty <b>dictionary</b>, not an empty set. Write <code>set()</code> for an empty set. And <code>set(names)</code> loses the original order; Challenge 5 shows how to keep it.</p></div>
+    <div class="call c-real"><b>Real world: “Username already taken”</b><p>When you sign up, the app checks your username against millions of others in a split second. That is a set membership check: <code>if username in taken:</code>.</p><p class="think"><b>Think:</b> Instagram shows “Followed by Anu and 12 others you know”. Which set operation finds those people?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_sets.asp">Sets <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Tuples, and what can be a key</h2>
+    <p class="sub">Fixed groups of values that never change.</p>
+    <div class="call c-prob"><b>Problem</b><p>You want to store the cinema seat <code>("B", 7)</code> as a dictionary key to record who booked it. A list <code>["B", 7]</code> gives an error. Why?</p></div>
+<pre data-code data-predict>seat = ("B", 7)
+booked = {seat: "Anu"}
+print(booked[("B", 7)])    # Anu
+
+row, num = seat            # unpacking
+print(row, num)            # B 7</pre>
+<pre data-code>booked = {["B", 7]: "Anu"}   # TypeError: unhashable type: 'list'</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>tuple</b> is like a list that can't be changed. Keys must be <b>hashable</b>: their hash must never change, or Python would look in the wrong slot. Numbers, strings and tuples (of hashable things) can't change, so they can be keys. Lists, dicts and sets can change, so they can't.</p></div>
+    <div class="tbl"><table><tr><th>Type</th><th>Can change?</th><th>Can be a dict key or set item?</th></tr>
+      <tr><td><code>int</code>, <code>float</code>, <code>str</code></td><td>No</td><td>Yes</td></tr>
+      <tr><td><code>tuple</code></td><td>No</td><td>Yes (if what's inside is hashable)</td></tr>
+      <tr><td><code>list</code>, <code>dict</code>, <code>set</code></td><td>Yes</td><td>No</td></tr>
+    </table></div>
+    <div class="call c-real"><b>Real world: map coordinates</b><p>A location like <code>(10.85, 76.27)</code> is a tuple: latitude and longitude always belong together and shouldn't be edited one at a time. A map app can use it as a key to store the shop at that spot.</p><p class="think"><b>Think:</b> Why is a date like <code>(2026, 12, 25)</code> better as a tuple than a list?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.w3schools.com/python/python_tuples.asp">Tuples <small>W3Schools</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Counting tools: Counter and defaultdict</h2>
+    <p class="sub">Ready-made helpers for the most common dictionary jobs.</p>
+    <div class="call c-prob"><b>Problem</b><p>On Day 05 you counted letters with <code>counts[ch] = counts.get(ch, 0) + 1</code>. Python has a shortcut.</p></div>
+<pre data-code data-predict>from collections import Counter
+votes = ["Anu", "Sara", "Anu", "Rahul", "Anu", "Sara"]
+c = Counter(votes)
+print(c["Anu"])            # 3
+print(c.most_common(1))    # [('Anu', 3)]
+print(c["Vivek"])          # 0</pre>
+    <p>A <code>Counter</code> counts everything in one line, and a missing key gives 0 instead of an error.</p>
+<pre data-code data-predict>from collections import defaultdict
+by_letter = defaultdict(list)
+for name in ["Anu", "Arun", "Sara", "Sita"]:
+    by_letter[name[0]].append(name)
+print(dict(by_letter))    # {'A': ['Anu', 'Arun'], 'S': ['Sara', 'Sita']}</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <code>defaultdict(list)</code> makes an empty list the first time you use a new key, so you can <code>.append</code> straight away. This is called <b>grouping</b>. <code>defaultdict(int)</code> starts new keys at 0, which is another way to count.</p></div>
+    <div class="call c-real"><b>Real world: class election</b><p>Counting votes for class representative is exactly <code>Counter(votes).most_common(1)</code>. Grouping students by their first letter for the roll call is a <code>defaultdict(list)</code>.</p><p class="think"><b>Think:</b> How would you group your contacts by city?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://docs.python.org/3/library/collections.html#collections.Counter">Counter <small>Python docs</small></a><a href="https://docs.python.org/3/library/collections.html#collections.defaultdict">defaultdict <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Pick the right container</h2>
+    <p class="sub">The same problem, O(n²) or O(n), depending on what you choose.</p>
+    <div class="call c-prob"><b>Problem</b><p><b>Two Sum:</b> find two numbers in a list that add up to a target. The simple way checks every pair.</p></div>
+<pre data-code data-predict>nums = [2, 7, 11, 15]
+target = 9
+
+# Way 1: every pair, O(n²)
+for i in range(len(nums)):
+    for j in range(i + 1, len(nums)):
+        if nums[i] + nums[j] == target:
+            print(i, j)    # 0 1
+
+# Way 2: remember what we've seen, O(n)
+seen = {}                  # value: index
+for i, x in enumerate(nums):
+    need = target - x
+    if need in seen:
+        print(seen[need], i)    # 0 1
+    seen[x] = i</pre>
+    <div class="call c-idea"><b>Key idea</b><p>For each number, ask: “have I already seen the number I need?” A dictionary answers that in O(1), so one loop is enough. We spend a little <b>extra memory</b> to save a lot of <b>time</b>. This trade-off appears everywhere in DSA.</p></div>
+    <div class="tbl"><table><tr><th>Use a…</th><th>When you need…</th><th>Example</th></tr>
+      <tr><td><b>list</b></td><td>order, positions, duplicates allowed</td><td>a playlist, marks in roll-number order</td></tr>
+      <tr><td><b>tuple</b></td><td>a fixed group that won't change</td><td>a date, a coordinate, a seat</td></tr>
+      <tr><td><b>set</b></td><td>unique items, fast “is it there?”</td><td>taken usernames, visited pages</td></tr>
+      <tr><td><b>dict</b></td><td>look up a value by a key</td><td>contacts, stock, word counts</td></tr>
+    </table></div>
+    <div class="call c-real"><b>Real world: the Aadhaar database</b><p>Over a billion records, and your record appears in a moment when you give your number. A list would check them one by one; a hash-based lookup goes straight there.</p><p class="think"><b>Think:</b> Your browser greys out links you've visited. Should it keep visited pages in a list or a set? Why?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Two Sum is one of the most asked interview questions. Interviewers expect the O(n²) idea first, then the dictionary idea, and an explanation of the time and memory trade-off.</p></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Write each answer as a <b>function</b>, then test it with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Run challenge 7 in Programiz or Pydroid, not Python Tutor.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Count everything <span class="lvl">★☆☆</span></h3><p>Return a dictionary of how many times each item appears. Do it with a plain dict first, then with <code>Counter</code>. Test with <code>[1, 2, 2, 3, 3, 3]</code> → <code>{1: 1, 2: 2, 3: 3}</code> and <code>[]</code> → <code>{}</code>.</p>
+<pre data-code>def frequency(items):
+    # your code here
+
+print(frequency([1, 2, 2, 3, 3, 3]))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Common items <span class="lvl">★☆☆</span></h3><p>Return the items that appear in both lists, each only once, sorted. Test with <code>[1, 2, 2, 3, 4]</code> and <code>[2, 4, 4, 6]</code> → <code>[2, 4]</code>, and <code>[1, 2]</code> and <code>[3]</code> → <code>[]</code>.</p>
+<pre data-code>def common(a, b):
+    # your code here
+
+print(common([1, 2, 2, 3, 4], [2, 4, 4, 6]))</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Two Sum, two ways <span class="lvl">★★☆</span></h3><p>Return the two <b>indexes</b> whose numbers add up to the target, or <code>None</code>. Write <code>two_sum_slow</code> with two loops and <code>two_sum_fast</code> with a dictionary. Test with <code>[2, 7, 11, 15], 9</code> → <code>(0, 1)</code>, <code>[3, 2, 4], 6</code> → <code>(1, 2)</code> and <code>[1, 2], 10</code> → <code>None</code>.</p>
+<pre data-code>def two_sum_slow(nums, target):
+    # your code here
+
+def two_sum_fast(nums, target):
+    # your code here
+
+print(two_sum_slow([3, 2, 4], 6), two_sum_fast([3, 2, 4], 6))</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Most frequent <span class="lvl">★☆☆</span></h3><p>Return the item that appears most often. If two tie, return the one that appears first in the list. Test with <code>["a", "b", "a", "c", "b", "a"]</code> → <code>a</code> and <code>[4, 5, 5, 4]</code> → <code>4</code>.</p>
+<pre data-code>def most_frequent(items):
+    # your code here
+
+print(most_frequent(["a", "b", "a", "c", "b", "a"]))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Remove duplicates, keep order <span class="lvl">★★☆</span></h3><p>Return a new list without repeats, in the order items first appeared. Use a set to remember what you've seen. Test with <code>[3, 1, 3, 2, 1]</code> → <code>[3, 1, 2]</code> and <code>["b", "a", "b"]</code> → <code>["b", "a"]</code>.</p>
+<pre data-code>def dedupe(items):
+    # your code here
+
+print(dedupe([3, 1, 3, 2, 1]))</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Group anagrams <span class="lvl">★★☆</span></h3><p>Put words with the same letters in the same group. Hint: <code>"".join(sorted(word))</code> gives the same key for every anagram, and <code>defaultdict(list)</code> does the grouping. Test with <code>["eat", "tea", "tan", "ate", "nat", "bat"]</code> → <code>[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]</code>.</p>
+<pre data-code>def group_anagrams(words):
+    # your code here
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>List or set: race them <span class="lvl">★★☆</span></h3><p>Run this with <code>n</code> = 1,000, 10,000 and 100,000. Write down both times each time. Which grows, and which stays almost the same? Your numbers will be different from your friends'.</p>
+<pre data-code>import time
+n = 10000
+as_list = list(range(n))
+as_set = set(as_list)
+
+start = time.time()
+for i in range(1000):
+    (n - 1) in as_list
+print("list:", round(time.time() - start, 4), "seconds")
+
+start = time.time()
+for i in range(1000):
+    (n - 1) in as_set
+print("set :", round(time.time() - start, 4), "seconds")</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Return the first item that appears twice: <code>[5, 3, 4, 3, 5]</code> → <code>3</code>. <b>B2.</b> Check whether a sentence uses every letter a to z (a pangram) using a set. <b>B3.</b> Write your own tiny dictionary: a list of 8 empty lists as slots, with <code>put(key, value)</code> and <code>get(key)</code> using <code>hash(key) % 8</code>. How did you handle collisions?</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone finds one real-world lookup.</p>
+    <h3>How to submit (before the Day 08 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 7 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-07</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and the error message. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: find a real-world lookup</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find one place where an app <b>looks something up by a key</b> or checks <b>“is it already there?”</b>. Say what the key and value are, and whether you'd use a dict or a set. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> PNR status, a pincode lookup, a UPI ID, a vehicle number at a toll gate, the “seen” ticks on WhatsApp, a hotel room key card, blocked contacts, a spell checker, a QR code at a shop.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Railway PNR status
+🔑 Key: PNR number   📦 Value: booking details
+🧰 Container: dict
+🐍 Python:
+bookings = {"4521367890": "Confirmed, S4 seat 32"}
+print(bookings.get("4521367890", "PNR not found"))</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>Why is looking up a key in a dict faster than searching a list?</li>
+      <li>What is a hash collision, and does it break the dictionary?</li>
+      <li>Why can a tuple be a dict key but a list can't?</li>
+      <li>What does <code>Counter(items).most_common(1)</code> give?</li>
+      <li>How does a dictionary turn Two Sum from O(n²) into O(n)? What do we pay for it?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-07">
+      <li><label><input type="checkbox">All 7 challenges solved, each as a function</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Challenge 7 timings written down for all three sizes</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world lookup posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-07</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
@@ -1376,9 +2180,9 @@ def login(phone, typed):      # uses the three above</pre>
     { id: 'day-02', title: 'Decision Making & Logical Thinking', topics: 'booleans, short-circuit, edge cases', ready: true },
     { id: 'day-03', title: 'Iteration, Patterns & Mathematical Thinking', topics: 'loops, dry runs, counting steps', ready: true },
     { id: 'day-04', title: 'Functions, Execution & Problem Decomposition', topics: 'scope, call stack, side effects', ready: true },
-    { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: false },
-    { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: false },
-    { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: false },
+    { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: true },
+    { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: true },
+    { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: true },
     { id: 'day-08', title: 'Searching, Sorting & Essential Python Tools', topics: 'binary search, sorts, stack, queue', ready: false },
     { id: 'day-09', title: 'Recursion, Complexity & Algorithmic Efficiency', topics: 'call stack, Big O, memoisation', ready: false },
     { id: 'day-10', title: 'Think Like an Interview Candidate', topics: 'classic problems, explaining your approach', ready: false },

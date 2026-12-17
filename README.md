@@ -10,9 +10,9 @@ Phase 01 of the DSA Study Jam. One new day each class: read it, run every exampl
 | 02 | Decision Making & Logical Thinking | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-02) |
 | 03 | Iteration, Patterns & Mathematical Thinking | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-03) |
 | 04 | Functions, Execution & Problem Decomposition | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-04) |
-| 05 | Strings, Encoding & Text Processing | Coming soon |
-| 06 | Lists, Dynamic Arrays & Memory Management | Coming soon |
-| 07 | Hashing, Dictionaries, Sets & Tuples | Coming soon |
+| 05 | Strings, Encoding & Text Processing | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-05) |
+| 06 | Lists, Dynamic Arrays & Memory Management | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-06) |
+| 07 | Hashing, Dictionaries, Sets & Tuples | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-07) |
 | 08 | Searching, Sorting & Essential Python Tools | Coming soon |
 | 09 | Recursion, Complexity & Algorithmic Efficiency | Coming soon |
 | 10 | Think Like an Interview Candidate | Coming soon |
