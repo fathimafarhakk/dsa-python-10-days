@@ -2172,6 +2172,302 @@ print(bookings.get("4521367890", "PNR not found"))</pre>
   </div></section>
 </template>
 
+<template id="day-08">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">08</div>
+      <div>
+        <h1>Searching, Sorting, Stacks &amp; Queues</h1>
+        <p>How to find things fast, put them in order, and line them up.</p>
+        <ul class="goals">
+          <li>Search a sorted list in a few steps with binary search</li>
+          <li>Write three simple sorts and see why they're slow</li>
+          <li>Sort anything your way with <code style="background:#fff2;color:#fff;border-color:#fff4">key</code></li>
+          <li>Use a stack and a queue</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Linear search</a><a href="#p2">2 · Binary search</a><a href="#p3">3 · Simple sorts</a><a href="#p4">4 · sort() &amp; key</a><a href="#p5">5 · Stacks</a><a href="#p6">6 · Queues</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>Linear search: check one by one</h2>
+    <p class="sub">The simplest way to find something.</p>
+    <div class="call c-prob"><b>Problem</b><p>Find the position of roll number 42 in a list of roll numbers. Return -1 if it isn't there.</p></div>
+<pre data-code data-predict>def linear_search(a, target):
+    for i in range(len(a)):
+        if a[i] == target:
+            return i
+    return -1
+
+rolls = [17, 42, 8, 30, 25]
+print(linear_search(rolls, 42))    # 1
+print(linear_search(rolls, 99))    # -1</pre>
+    <div class="call c-idea"><b>Key idea</b><p><b>Linear search</b> checks every item from the start until it finds the target. It works on <b>any</b> list, sorted or not. In the worst case (the target is last, or missing) it checks all <b>n</b> items: <b>O(n)</b>. Python's <code>x in a</code> and <code>a.index(x)</code> do exactly this.</p></div>
+    <div class="call c-real"><b>Real world: finding your bag at the airport</b><p>Bags come out on the belt in no order. You have no choice but to look at each one until yours appears.</p><p class="think"><b>Think:</b> 1,000 bags on the belt. What is the most bags you might have to look at?</p></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Binary search: cut it in half</h2>
+    <p class="sub">If the list is sorted, throw away half at every step.</p>
+    <div class="call c-prob"><b>Problem</b><p>“I'm thinking of a number from 1 to 100.” If you guess 50 and hear “higher”, you've ruled out 50 numbers in one go. Can a program search like that?</p></div>
+<pre data-code data-predict>def binary_search(a, target):
+    low = 0
+    high = len(a) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if a[mid] == target:
+            return mid
+        elif a[mid] &lt; target:
+            low = mid + 1      # throw away the left half
+        else:
+            high = mid - 1     # throw away the right half
+    return -1
+
+nums = [3, 8, 15, 21, 30, 42, 57, 64]
+print(binary_search(nums, 42))    # 5
+print(binary_search(nums, 10))    # -1</pre>
+    <div class="tbl"><table><tr><th>Step</th><th><code>low</code></th><th><code>high</code></th><th><code>mid</code></th><th><code>a[mid]</code></th><th>Decision</th></tr>
+      <tr><td>1</td><td>0</td><td>7</td><td>3</td><td>21</td><td>21 &lt; 42, go right</td></tr>
+      <tr><td>2</td><td>4</td><td>7</td><td>5</td><td>42</td><td>found at index 5</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>Look at the <b>middle</b>. If the target is bigger, it can only be on the right; if smaller, only on the left. Each step halves what's left, so 1,000 items take at most about <b>10</b> steps and 1,000,000 take about <b>20</b>. This is <b>O(log n)</b>, like the halving loop on Day 03.</p></div>
+    <div class="call c-warn"><b>Common mistake</b><p>Binary search only works on a <b>sorted</b> list. On an unsorted list it gives wrong answers without any error. Also check your loop: <code>while low &lt;= high</code>, not <code>&lt;</code>, or you'll miss the last item.</p></div>
+    <div class="tbl"><table><tr><th>Items</th><th>Linear search (worst)</th><th>Binary search (worst)</th></tr>
+      <tr><td>100</td><td>100</td><td>7</td></tr>
+      <tr><td>1,000,000</td><td>1,000,000</td><td>20</td></tr>
+    </table></div>
+    <div class="call c-real"><b>Real world: a dictionary or a phone book</b><p>To find “Python” in a paper dictionary, you open the middle, see “M”, and flip right. You never read every page. Binary search is how you already look up words.</p><p class="think"><b>Think:</b> Why can't you use binary search to find your bag on the airport belt?</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Binary search is one of the most important ideas in DSA. It works on anything sorted, and even on answers: “what is the smallest speed that finishes on time?” can be binary searched.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.programiz.com/dsa/binary-search">Binary search <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Three simple sorts</h2>
+    <p class="sub">Easy to write, slow on big lists, great for learning.</p>
+    <div class="call c-prob"><b>Problem</b><p>Put <code>[5, 2, 9, 1, 6]</code> in order without <code>sort()</code>. How would you do it by hand with playing cards?</p></div>
+    <h3>Bubble sort: swap neighbours</h3>
+<pre data-code data-predict>def bubble_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if a[j] &gt; a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+
+nums = [5, 2, 9, 1, 6]
+bubble_sort(nums)
+print(nums)    # [1, 2, 5, 6, 9]</pre>
+    <p>Compare each pair of neighbours and swap if they're in the wrong order. After each pass, the biggest remaining number has “bubbled” to the end.</p>
+    <h3>Selection sort: pick the smallest</h3>
+<pre data-code data-predict>def selection_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        smallest = i
+        for j in range(i + 1, n):
+            if a[j] &lt; a[smallest]:
+                smallest = j
+        a[i], a[smallest] = a[smallest], a[i]
+
+nums = [5, 2, 9, 1, 6]
+selection_sort(nums)
+print(nums)    # [1, 2, 5, 6, 9]</pre>
+    <p>Find the smallest of what's left and swap it into the next place. Few swaps, many comparisons.</p>
+    <h3>Insertion sort: like sorting cards in your hand</h3>
+<pre data-code data-predict>def insertion_sort(a):
+    for i in range(1, len(a)):
+        card = a[i]
+        j = i - 1
+        while j &gt;= 0 and a[j] &gt; card:
+            a[j + 1] = a[j]    # shift bigger ones right
+            j -= 1
+        a[j + 1] = card
+
+nums = [5, 2, 9, 1, 6]
+insertion_sort(nums)
+print(nums)    # [1, 2, 5, 6, 9]</pre>
+    <p>Take the next card and slide it left until it sits in the right place. It is very fast when the list is <b>almost sorted</b>.</p>
+    <div class="call c-idea"><b>Key idea</b><p>All three use a loop inside a loop, so they are <b>O(n²)</b> in the worst case. They are fine for 20 items and painfully slow for a million. All three sort <b>in place</b> (Day 06): they change the list and return nothing.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b> on insertion sort and step through it. Watch the left part of the list stay sorted while it grows by one each round.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://visualgo.net/en/sorting">Watch sorts animate <small>VisuAlgo</small></a><a href="https://www.programiz.com/dsa/insertion-sort">Insertion sort <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Python's sort, and sorting your way</h2>
+    <p class="sub">Use the built-in. Tell it what to sort by.</p>
+    <div class="call c-prob"><b>Problem</b><p>Sort students by marks, highest first. If two have the same marks, sort them by name.</p></div>
+<pre data-code data-predict>students = [("Sara", 82), ("Anu", 91), ("Rahul", 82), ("Vivek", 67)]
+
+by_name = sorted(students)
+print(by_name[0])    # ('Anu', 91)
+
+by_marks = sorted(students, key=lambda s: s[1], reverse=True)
+print(by_marks)      # [('Anu', 91), ('Sara', 82), ('Rahul', 82), ('Vivek', 67)]
+
+best = sorted(students, key=lambda s: (-s[1], s[0]))
+print(best)          # [('Anu', 91), ('Rahul', 82), ('Sara', 82), ('Vivek', 67)]</pre>
+    <div class="call c-idea"><b>Key idea</b><p><code>key</code> is a function that says <b>what to compare</b> for each item. A tuple key like <code>(-marks, name)</code> sorts by the first part, and uses the second part only to break ties. The minus sign makes higher marks come first.</p></div>
+    <h3>Stable sorting</h3>
+    <p>In <code>by_marks</code>, Sara and Rahul both have 82, and Sara stays before Rahul because she was first in the original list. A sort that keeps equal items in their original order is called <b>stable</b>. Python's sort is always stable.</p>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Python uses <b>Timsort</b>, a mix of insertion sort (for small runs) and merge sort. It is <b>O(n log n)</b> and very fast on data that is already partly sorted, which real data often is. Sorting 1,000,000 items takes about 20 million steps instead of a trillion.</p></div>
+    <div class="call c-real"><b>Real world: sort by price, then rating</b><p>Shopping apps let you sort by “Price: low to high”. When two phones cost the same, the better-rated one comes first. That is a two-part key.</p><p class="think"><b>Think:</b> Write a key to sort words by length, shortest first.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>In real code and interviews, use <code>sorted()</code> or <code>.sort()</code>. Write your own sort only when the question asks you to. Sorting first often makes a problem easier: duplicates sit next to each other and binary search becomes possible.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://docs.python.org/3/howto/sorting.html">Sorting HOWTO <small>Python docs</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Stacks: last in, first out</h2>
+    <p class="sub">You met the call stack on Day 04. Now build one.</p>
+    <div class="call c-prob"><b>Problem</b><p>Your browser's Back button takes you to the page you visited <b>most recently</b>, not the first one. What structure does that?</p></div>
+<pre data-code data-predict>history = []                 # a stack
+history.append("google.com")  # push
+history.append("youtube.com")
+history.append("wikipedia.org")
+print(history[-1])    # wikipedia.org (peek at the top)
+print(history.pop())  # wikipedia.org (Back)
+print(history.pop())  # youtube.com
+print(history)        # ['google.com']</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>stack</b> only lets you add or remove at the <b>top</b>: <b>last in, first out</b> (LIFO). A Python list is a perfect stack, because <code>append()</code> and <code>pop()</code> at the end are O(1) (Day 06).</p></div>
+    <div class="call c-warn"><b>Common mistake</b><p><code>pop()</code> on an empty list crashes with <code>IndexError: pop from empty list</code>. Check <code>if stack:</code> first (Day 02: an empty list is False).</p></div>
+    <div class="call c-real"><b>Real world: Ctrl + Z</b><p>Undo in Word or Canva is a stack: each change is pushed, and Undo pops the most recent one.</p><p class="think"><b>Think:</b> A pile of plates in a canteen is a stack. Name one more stack from daily life.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Stacks solve bracket matching (Challenge 7), undo, “next greater element” problems and more. Recursion (Day 09) is a stack hidden inside Python.</p></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Queues: first in, first out</h2>
+    <p class="sub">The fair line.</p>
+    <div class="call c-prob"><b>Problem</b><p>A hospital gives out tokens. Whoever came first is seen first. A list with <code>pop(0)</code> works, but Day 06 showed it is O(n), because everyone shifts.</p></div>
+<pre data-code data-predict>from collections import deque
+q = deque()
+q.append("Token 1")     # join at the back
+q.append("Token 2")
+q.append("Token 3")
+print(q.popleft())      # Token 1 (served from the front)
+print(q.popleft())      # Token 2
+print(len(q))           # 1</pre>
+    <div class="call c-idea"><b>Key idea</b><p>A <b>queue</b> adds at the back and removes from the front: <b>first in, first out</b> (FIFO). <code>deque</code> (say “deck”) from <code>collections</code> is built for this: <code>append</code> and <code>popleft</code> are both O(1).</p></div>
+    <div class="tbl"><table><tr><th></th><th>Stack</th><th>Queue</th></tr>
+      <tr><td>Order</td><td>last in, first out</td><td>first in, first out</td></tr>
+      <tr><td>Add</td><td><code>stack.append(x)</code></td><td><code>q.append(x)</code></td></tr>
+      <tr><td>Remove</td><td><code>stack.pop()</code></td><td><code>q.popleft()</code></td></tr>
+      <tr><td>Python type</td><td><code>list</code></td><td><code>collections.deque</code></td></tr>
+      <tr><td>Example</td><td>Back button, Undo</td><td>ticket counter, printer jobs</td></tr>
+    </table></div>
+    <div class="call c-real"><b>Real world: the printer at the college office</b><p>Ten people press Print. The printer prints them in the order they arrived. That is a queue.</p><p class="think"><b>Think:</b> Is a WhatsApp chat (newest message at the bottom) more like a stack or a queue? What about a YouTube “Play next” list?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://docs.python.org/3/library/collections.html#collections.deque">deque <small>Python docs</small></a><a href="https://www.programiz.com/dsa/queue">Queue <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Write each answer as a <b>function</b>, then test it with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Python Tutor is great for watching a sort step by step.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Linear and binary search <span class="lvl">★☆☆</span></h3><p>Write both from memory, without looking at Parts 1 and 2. Test on <code>[3, 8, 15, 21, 30, 42, 57, 64]</code> with <code>3</code> → 0, <code>64</code> → 7, <code>30</code> → 4 and <code>10</code> → -1.</p>
+<pre data-code>def linear_search(a, target):
+    # your code here
+
+def binary_search(a, target):
+    # your code here
+
+nums = [3, 8, 15, 21, 30, 42, 57, 64]
+print(linear_search(nums, 30), binary_search(nums, 30))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Count the comparisons <span class="lvl">★★☆</span></h3><p>Change both searches to also return how many times they compared <code>a[i]</code> or <code>a[mid]</code> with the target. Search for a number that <b>isn't</b> there in <code>list(range(1000))</code> and <code>list(range(1000000))</code>. Expected for 1,000 items: linear 1000, binary about 10.</p>
+<pre data-code>nums = list(range(1000))
+target = -5    # not in the list
+# your code here</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Three sorts <span class="lvl">★★☆</span></h3><p>Write bubble, selection and insertion sort yourself. Test each with <code>[5, 2, 9, 1, 6]</code>, <code>[1, 2, 3]</code> (already sorted), <code>[3, 2, 1]</code> and <code>[]</code>. Bonus: make bubble sort stop early if a whole pass made no swaps.</p>
+<pre data-code>def bubble_sort(a):
+    # your code here
+
+nums = [5, 2, 9, 1, 6]
+bubble_sort(nums)
+print(nums)</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Rank the class <span class="lvl">★★☆</span></h3><p>Sort students by marks (highest first), then by age (youngest first), then by name. Use one <code>sorted()</code> with a tuple key. Expected first three: <code>Anu</code>, <code>Rahul</code>, <code>Meera</code>.</p>
+<pre data-code>students = [
+    ("Sara", 82, 20),
+    ("Anu", 91, 19),
+    ("Rahul", 82, 19),
+    ("Vivek", 67, 21),
+    ("Meera", 82, 20),
+]
+# your code here</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Build a stack <span class="lvl">★☆☆</span></h3><p>Write <code>push(stack, x)</code>, <code>pop(stack)</code>, <code>peek(stack)</code> and <code>is_empty(stack)</code> using a list. <code>pop</code> and <code>peek</code> must return <code>None</code> on an empty stack instead of crashing. Use it to reverse the word <code>"stack"</code> → <code>kcats</code>.</p>
+<pre data-code>def push(stack, x):
+    # your code here
+
+# write pop, peek, is_empty
+
+s = []
+for ch in "stack":
+    push(s, ch)
+# pop everything and print the reversed word</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Ticket counter queue <span class="lvl">★☆☆</span></h3><p>Use a <code>deque</code>. Five people join: Anu, Sara, Rahul, Vivek, Meera. The counter serves 2 people, then Ravi joins, then it serves everyone left. Print each name as they are served. Expected order: <code>Anu Sara Rahul Vivek Meera Ravi</code>.</p>
+<pre data-code>from collections import deque
+q = deque()
+# your code here</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Valid brackets <span class="lvl">★★☆</span></h3><p>Return True if every bracket is closed by the right type, in the right order. Use a stack: push opening brackets; on a closing bracket, the top must be its partner. Test with <code>"()"</code> → True, <code>"([]{})"</code> → True, <code>"(]"</code> → False, <code>"(("</code> → False and <code>")("</code> → False.</p>
+<pre data-code>def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    # your code here
+
+print(is_valid("([]{})"))</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Use binary search to find the <b>first</b> position of a number that appears many times: <code>[1, 2, 2, 2, 3]</code>, 2 → 1. <b>B2.</b> Use Python's <code>bisect</code> module to do the same in one line. <b>B3.</b> Count how many swaps bubble sort and selection sort each make on <code>[5, 4, 3, 2, 1]</code>. Which swaps less?</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone finds one real-world stack or queue.</p>
+    <h3>How to submit (before the Day 09 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 8 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-08</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and the error message. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: stack, queue, or sorted?</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find one thing in an app or in daily life that works like a <b>stack</b>, a <b>queue</b> or a <b>sorted list you can binary search</b>. Say which one, why, and write the two or three Python lines for it. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> a lift, a bank token machine, notifications, Ctrl + Z, a pile of exam papers, a toll gate line, a song queue, a sorted attendance register, a call waiting list.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Bank token machine
+🧱 Structure: queue (first come, first served)
+🐍 Python:
+from collections import deque
+tokens = deque(["A101", "A102"])
+tokens.append("A103")      # new customer
+print(tokens.popleft())    # next to the counter</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>Why does binary search need a sorted list?</li>
+      <li>About how many steps does binary search take on 1,000,000 items?</li>
+      <li>Why are bubble, selection and insertion sort O(n²)?</li>
+      <li>What does <code>key=lambda s: (-s[1], s[0])</code> sort by?</li>
+      <li>Stack or queue: which is LIFO, which is FIFO, and which Python type suits each?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-08">
+      <li><label><input type="checkbox">All 7 challenges solved, each as a function</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Comparison counts from challenge 2 written down</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world stack or queue posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-08</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
@@ -2183,7 +2479,7 @@ print(bookings.get("4521367890", "PNR not found"))</pre>
     { id: 'day-05', title: 'Strings, Encoding & Text Processing', topics: 'slicing, join(), two pointers', ready: true },
     { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: true },
     { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: true },
-    { id: 'day-08', title: 'Searching, Sorting & Essential Python Tools', topics: 'binary search, sorts, stack, queue', ready: false },
+    { id: 'day-08', title: 'Searching, Sorting, Stacks & Queues', topics: 'binary search, sorts, stack, queue', ready: true },
     { id: 'day-09', title: 'Recursion, Complexity & Algorithmic Efficiency', topics: 'call stack, Big O, memoisation', ready: false },
     { id: 'day-10', title: 'Think Like an Interview Candidate', topics: 'classic problems, explaining your approach', ready: false },
   ];
