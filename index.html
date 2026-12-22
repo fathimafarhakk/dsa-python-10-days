@@ -2468,6 +2468,653 @@ print(tokens.popleft())    # next to the counter</pre>
   </div></section>
 </template>
 
+<template id="day-09">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">09</div>
+      <div>
+        <h1>Recursion, Complexity &amp; Algorithmic Efficiency</h1>
+        <p>Functions that call themselves, and how to say exactly how fast your code is.</p>
+        <ul class="goals">
+          <li>Write a recursive function that stops correctly</li>
+          <li>Trace the call stack as it grows and unwinds</li>
+          <li>Work out the Big O of any simple program</li>
+          <li>Speed up slow recursion by remembering answers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Recursion</a><a href="#p2">2 · Grow &amp; unwind</a><a href="#p3">3 · Loop or recursion</a><a href="#p4">4 · Big O</a><a href="#p5">5 · Cases &amp; space</a><a href="#p6">6 · Memoisation</a><a href="#p7">7 · Challenges</a><a href="#p8">8 · Submit &amp; share</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>Recursion: a function that calls itself</h2>
+    <p class="sub">Solve a big problem by solving a smaller copy of it.</p>
+    <div class="call c-prob"><b>Problem</b><p>You are in a long queue and want to know your position. You can't see the front. So you ask the person ahead: “What's your position?” They ask the person ahead of them, and so on. The first person says “1”. How does your answer come back?</p></div>
+<pre data-code data-predict>def countdown(n):
+    if n == 0:             # base case: stop here
+        print("Go!")
+        return
+    print(n)
+    countdown(n - 1)       # recursive case: a smaller problem
+
+countdown(3)
+# 3
+# 2
+# 1
+# Go!</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Every recursive function needs two parts. The <b>base case</b> is the smallest problem, answered directly. The <b>recursive case</b> calls the same function with a <b>smaller</b> problem. Each call must move closer to the base case.</p></div>
+    <h3>Getting an answer back</h3>
+<pre data-code data-predict>def total(n):
+    if n == 0:
+        return 0
+    return n + total(n - 1)
+
+print(total(4))    # 10</pre>
+    <p>Read it as: “the total of 1 to 4 is 4 plus the total of 1 to 3”. Trust that the smaller call gives the right answer, then add your own part.</p>
+    <div class="call c-warn"><b>Common mistake</b><p>With no base case, or a call that never gets smaller, Python stops with <code>RecursionError: maximum recursion depth exceeded</code>. The default limit is about <b>1000</b> calls deep. It protects your computer from running out of memory.</p></div>
+    <div class="call c-real"><b>Real world: folders inside folders</b><p>To find the size of a folder, your computer adds up its files, and for every folder inside, it does the <b>same job again</b>. A folder with no folders inside is the base case.</p><p class="think"><b>Think:</b> In the queue story, who is the base case?</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.programiz.com/python-programming/recursion">Recursion <small>Programiz</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>The stack grows, then unwinds</h2>
+    <p class="sub">Day 04's call stack, with the same function many times.</p>
+    <div class="call c-prob"><b>Problem</b><p>What does this print? The second <code>print</code> comes <b>after</b> the recursive call.</p></div>
+<pre data-code data-predict>def show(n):
+    if n == 0:
+        return
+    print("going in", n)
+    show(n - 1)
+    print("coming out", n)
+
+show(3)
+# going in 3
+# going in 2
+# going in 1
+# coming out 1
+# coming out 2
+# coming out 3</pre>
+    <div class="call c-idea"><b>Key idea</b><p>Each call waits, paused, until the call it made has finished. The stack <b>grows</b> on the way in and <b>unwinds</b> on the way out. Each call keeps its own <code>n</code>, because each has its own frame.</p></div>
+    <h3>Trace total(4)</h3>
+    <div class="tbl"><table><tr><th>Going in</th><th>Waiting for</th><th>Coming out</th></tr>
+      <tr><td><code>total(4)</code></td><td>4 + total(3)</td><td>4 + 6 = <b>10</b></td></tr>
+      <tr><td><code>total(3)</code></td><td>3 + total(2)</td><td>3 + 3 = 6</td></tr>
+      <tr><td><code>total(2)</code></td><td>2 + total(1)</td><td>2 + 1 = 3</td></tr>
+      <tr><td><code>total(1)</code></td><td>1 + total(0)</td><td>1 + 0 = 1</td></tr>
+      <tr><td><code>total(0)</code></td><td>base case</td><td>0</td></tr>
+    </table></div>
+    <p>Read the first two columns from top to bottom, then the last column from <b>bottom to top</b>.</p>
+    <div class="call c-try"><b>Try it</b><p>Press <b>▶ Run</b> on <code>show(3)</code> and click <b>Next »</b>. Watch the frames pile up, then disappear one by one.</p></div>
+    <div class="call c-real"><b>Real world: nested boxes</b><p>A gift box has a smaller box inside, and another inside that. You open them all going in. To pack them again, you must close the <b>smallest first</b>.</p></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Loop or recursion?</h2>
+    <p class="sub">Both can repeat work. Choose the clearer one.</p>
+<pre data-code data-predict>def power_loop(base, n):
+    result = 1
+    for _ in range(n):
+        result *= base
+    return result
+
+def power_rec(base, n):
+    if n == 0:
+        return 1
+    return base * power_rec(base, n - 1)
+
+print(power_loop(2, 5), power_rec(2, 5))    # 32 32</pre>
+    <div class="tbl"><table><tr><th></th><th>Loop</th><th>Recursion</th></tr>
+      <tr><td>Extra memory</td><td>very little</td><td>one frame for each waiting call</td></tr>
+      <tr><td>Limit</td><td>none</td><td>about 1000 calls deep in Python</td></tr>
+      <tr><td>Best for</td><td>simple repeating, counting, adding</td><td>things that contain smaller copies of themselves: folders, trees, mazes</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>If a simple loop does the job, use the loop. Use recursion when the problem is naturally made of smaller copies of itself.</p></div>
+<pre data-code data-predict>def add_all(item):
+    if isinstance(item, int):
+        return item
+    subtotal = 0
+    for x in item:
+        subtotal += add_all(x)
+    return subtotal
+
+print(add_all([1, [2, 3], [4, [5]]]))    # 15</pre>
+    <p>A list inside a list inside a list: hard with plain loops, short with recursion.</p>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Trees, graphs, merge sort and backtracking (solving Sudoku, finding a way through a maze) are usually written with recursion.</p></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Big O, properly</h2>
+    <p class="sub">How does the work grow when the input grows?</p>
+    <div class="call c-prob"><b>Problem</b><p>Your program takes 1 second for 1,000 users. Will it take 10 seconds for 10,000 users, or 100 seconds? Big O tells you.</p></div>
+    <div class="tbl"><table><tr><th>Big O</th><th>Name</th><th>Example you know</th><th>Steps for n = 1,000 (about)</th></tr>
+      <tr><td><b>O(1)</b></td><td>constant</td><td>dict lookup, <code>a[i]</code></td><td>1</td></tr>
+      <tr><td><b>O(log n)</b></td><td>logarithmic</td><td>binary search</td><td>10</td></tr>
+      <tr><td><b>O(n)</b></td><td>linear</td><td>one loop, linear search</td><td>1,000</td></tr>
+      <tr><td><b>O(n log n)</b></td><td>linearithmic</td><td><code>sorted()</code></td><td>10,000</td></tr>
+      <tr><td><b>O(n²)</b></td><td>quadratic</td><td>bubble sort, checking every pair</td><td>1,000,000</td></tr>
+      <tr><td><b>O(2ⁿ)</b></td><td>exponential</td><td>trying every possible group</td><td>a number with 302 digits</td></tr>
+    </table></div>
+    <h3>Three rules to find it</h3>
+    <ul class="dots">
+      <li><b>One after another: add.</b> Two separate loops are n + n = 2n steps.</li>
+      <li><b>One inside another: multiply.</b> A loop in a loop is n × n steps.</li>
+      <li><b>Keep only the biggest part, and drop the numbers in front.</b> 2n becomes O(n). n² + 5n becomes O(n²).</li>
+    </ul>
+<pre data-code data-predict>def count_steps(n):
+    steps = 0
+    for i in range(n):          # n
+        steps += 1
+    for i in range(n):          # n × n
+        for j in range(n):
+            steps += 1
+    return steps
+
+print(count_steps(10))      # 110
+print(count_steps(100))     # 10100
+print(count_steps(1000))    # 1001000</pre>
+    <p>At n = 1,000, the single loop is only 1,000 of 1,001,000 steps. That's why we ignore it and say <b>O(n²)</b>.</p>
+    <div class="call c-warn"><b>Common mistake: hidden loops</b><p><code>x in a_list</code>, <code>a.insert(0, x)</code>, <code>sum(a)</code> and slices like <code>a[1:]</code> are loops too, each O(n). Put one inside a loop and you have O(n²), even though you see only one <code>for</code>.</p></div>
+    <div class="call c-real"><b>Real world: finding a friend's house</b><p>You have the exact address: O(1). You knock on every door in the street: O(n). At every door, you ask them to check every other door: O(n²).</p><p class="think"><b>Think:</b> Your program is O(n²) and takes 1 second for 1,000 users. How long for 10,000?</p></div>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Big O gives an <b>upper limit</b> on growth. You may also see Big Omega (Ω), a lower limit, and Big Theta (Θ), when both are the same. In interviews, Big O is what people ask for.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.bigocheatsheet.com/">Big O cheat sheet</a></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Best, average and worst case, and memory</h2>
+    <p class="sub">Time isn't the only cost.</p>
+    <div class="call c-prob"><b>Problem</b><p>Linear search on 1,000 items: if the target is first, it takes 1 step. If it's last, 1,000. Which one do we report?</p></div>
+    <div class="tbl"><table><tr><th>Case</th><th>Linear search</th><th>Steps</th></tr>
+      <tr><td>Best</td><td>target is first</td><td>O(1)</td></tr>
+      <tr><td>Average</td><td>somewhere in the middle</td><td>about n / 2, so O(n)</td></tr>
+      <tr><td>Worst</td><td>last, or missing</td><td>O(n)</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>We usually report the <b>worst case</b>, because it is a promise: “it will never be slower than this”.</p></div>
+    <h3>Space complexity</h3>
+    <p><b>Extra space</b> (also called auxiliary space) is the memory your program needs beyond its input.</p>
+<pre data-code data-predict>def double_new(a):          # makes a new list: O(n) extra space
+    return [x * 2 for x in a]
+
+def double_in_place(a):     # changes the list: O(1) extra space
+    for i in range(len(a)):
+        a[i] *= 2
+
+nums = [1, 2, 3]
+print(double_new(nums), nums)    # [2, 4, 6] [1, 2, 3]
+double_in_place(nums)
+print(nums)                      # [2, 4, 6]</pre>
+    <p>Recursion uses space too: <code>total(n)</code> has n calls waiting on the stack, so it needs <b>O(n)</b> extra space. The loop version needs O(1).</p>
+    <div class="call c-real"><b>Real world: the kitchen shelf</b><p>Keep all your spices on the counter and you cook faster, but you lose counter space. Keep them in the store room and you save space, but walk each time. That is a <b>time-space trade-off</b>. The Two Sum dictionary on Day 07 made the same choice.</p><p class="think"><b>Think:</b> Your phone keeps photos you viewed recently ready in memory. What does it gain, and what does it pay?</p></div>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Memoisation: never solve the same thing twice</h2>
+    <p class="sub">Write down the answer the first time.</p>
+    <div class="call c-prob"><b>Problem</b><p>Fibonacci looks perfect for recursion: each number is the sum of the two before it. But <code>fib(40)</code> takes a very long time. Why?</p></div>
+<pre data-code data-predict>calls = 0
+
+def fib(n):
+    global calls           # only used here to count the calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(10), calls)    # 55 177
+calls = 0
+print(fib(20), calls)    # 6765 21891</pre>
+    <p>Here is <code>fib(4)</code>. Look how often the same question is asked:</p>
+<pre data-code data-title="Call tree">fib(4)
+├── fib(3)
+│   ├── fib(2)
+│   │   ├── fib(1)
+│   │   └── fib(0)
+│   └── fib(1)
+└── fib(2)          ← solved again!
+    ├── fib(1)
+    └── fib(0)</pre>
+    <div class="call c-idea"><b>Key idea</b><p><b>Memoisation</b> means saving each answer in a dictionary, and checking the dictionary before working anything out. Each value is then calculated only once.</p></div>
+<pre data-code data-predict>calls = 0
+
+def fib(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n not in memo:
+        memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+print(fib(20, {}), calls)    # 6765 39</pre>
+    <p>21,891 calls became <b>39</b>. The slow version grows exponentially; this one is <b>O(n)</b>. We pay with O(n) memory.</p>
+    <div class="call c-deep"><b>Going deeper (optional)</b><p>Python can do this for you: write <code>from functools import lru_cache</code>, then put <code>@lru_cache(maxsize=None)</code> on the line above a normal recursive function.</p></div>
+    <div class="call c-real"><b>Real world: 27 × 14</b><p>Work out 27 × 14 on paper once: 378. If someone asks again a minute later, you don't calculate. You look at your paper.</p></div>
+    <div class="call c-dsa"><b>Why this matters in DSA</b><p>Recursion plus memoisation is the doorway to <b>dynamic programming</b>, one of the biggest interview topics.</p></div>
+    <div class="more"><b>Learn more</b><a href="https://www.programiz.com/dsa/dynamic-programming">Dynamic programming <small>Programiz DSA</small></a></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Challenge lab</h2>
+    <p class="sub">7 challenges for everyone. Test with every value listed.</p>
+    <div class="call c-try"><b>Coding on your phone?</b><p>Same as before: press <b>▶ Run</b> on any code block to open it in Python Tutor, or use the <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz online compiler</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a>. Run challenge 3 in Programiz or Pydroid: it has too many steps for Python Tutor.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Factorial, two ways <span class="lvl">★☆☆</span></h3><p>5! means 5 × 4 × 3 × 2 × 1, and 0! is 1. Write it with a loop and with recursion. Test with <code>5</code> → <code>120</code>, <code>1</code> → <code>1</code> and <code>0</code> → <code>1</code>.</p>
+<pre data-code>def fact_loop(n):
+    # your code here
+
+def fact_rec(n):
+    # your code here
+
+print(fact_loop(5), fact_rec(5))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Draw the Fibonacci tree <span class="lvl">★★☆</span></h3><p>On paper, draw the call tree of the slow <code>fib(5)</code>, like the one in Part 6. How many calls are there in total? How many times is <code>fib(2)</code> called? How deep does the stack get? Then check your total with a counter. Expected: <code>15</code> calls, with <code>fib(2)</code> called <code>3</code> times.</p>
+<pre data-code>calls = 0
+# write fib with a counter, then:
+# print(fib(5), calls)</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Slow versus memoised <span class="lvl">★★☆</span></h3><p>Write both versions of Fibonacci. Count the calls each makes for n = 10, 20 and 25, and time them with <code>time.time()</code>. Expected for 25: the slow one makes <code>242785</code> calls, the memoised one <code>49</code>.</p>
+<pre data-code>import time
+# your code here</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Recursive binary search <span class="lvl">★★☆</span></h3><p>Write Day 08's binary search without a loop. The function calls itself with a smaller <code>low</code> to <code>high</code> range. What are the <b>two</b> base cases? Test with <code>42</code> → <code>5</code>, <code>3</code> → <code>0</code> and <code>10</code> → <code>-1</code>.</p>
+<pre data-code>def search(a, target, low, high):
+    # your code here
+
+nums = [3, 8, 15, 21, 30, 42, 57, 64]
+print(search(nums, 42, 0, len(nums) - 1))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>What's the Big O? <span class="lvl">★★☆</span></h3><p>Give the <b>time</b> and <b>extra space</b> of each function, with one line explaining why. <code>a</code> has n items.</p>
+<pre data-code data-title="Snippets">def A(a):
+    return a[0] + a[-1]
+
+def B(a):
+    total = 0
+    for x in a:
+        total += x
+    for x in a:
+        total -= x
+    return total
+
+def C(a):
+    pairs = []
+    for x in a:
+        for y in a:
+            pairs.append((x, y))
+    return pairs
+
+def D(n):
+    count = 0
+    while n &gt; 1:
+        n = n // 2
+        count += 1
+    return count
+
+def E(a):
+    result = []
+    for x in a:
+        if x not in result:
+            result.append(x)
+    return result</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Speed up the duplicate check <span class="lvl">★☆☆</span></h3><p>This checks every pair: O(n²). Rewrite it as <b>O(n)</b> using a set. Test with <code>[1, 2, 3, 1]</code> → <code>True</code>, <code>[1, 2, 3]</code> → <code>False</code> and <code>[]</code> → <code>False</code>.</p>
+<pre data-code>def has_duplicate_slow(a):
+    for i in range(len(a)):
+        for j in range(i + 1, len(a)):
+            if a[i] == a[j]:
+                return True
+    return False
+
+def has_duplicate_fast(a):
+    # your code here
+
+print(has_duplicate_fast([1, 2, 3, 1]))</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Pick the winner <span class="lvl">★★☆</span></h3><p>All three find the largest number in a list. Give the time and extra space of each, then choose the best one and say why. Then answer: if you needed the <b>10 largest</b> numbers, would you still choose the same one?</p>
+<pre data-code>def way1(a):
+    for x in a:
+        if all(x &gt;= y for y in a):
+            return x
+
+def way2(a):
+    return sorted(a)[-1]
+
+def way3(a):
+    best = a[0]
+    for x in a:
+        if x &gt; best:
+            best = x
+    return best
+
+nums = [4, 9, 2, 7]
+print(way1(nums), way2(nums), way3(nums))</pre></div></div>
+
+    <div class="call c-deep"><b>Bonus for fast finishers (optional) ★★★</b><p><b>B1.</b> Reverse a string with recursion. <b>B2.</b> You climb stairs 1 or 2 steps at a time. How many ways are there to climb <code>n</code> stairs? (For 4 stairs: 5 ways.) Memoise it. <b>B3.</b> Print every possible group of the letters <code>"abc"</code>, including the empty one. There are 8. Why 8?</p></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit and share</h2>
+    <p class="sub">Everyone submits. Everyone finds one real-world recursion.</p>
+    <h3>How to submit (before the Day 10 class)</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b> (copy and paste) and a <b>screenshot of the output</b>. For challenge 2, a photo of your tree</td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 9 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-09</code> folder in your repo</td></tr>
+    </table></div>
+    <div class="call c-warn"><b>Stuck on a challenge?</b><p>Post what you tried and your trace on paper. A wrong attempt that you share is worth more than a perfect answer copied from AI. There are no silly questions.</p></div>
+
+    <h3>Group activity: find a real-world recursion</h3>
+    <div class="call c-real"><b>Your mission</b><p>Find something that <b>contains a smaller copy of itself</b>, or a job you do by doing a <b>smaller version of the same job</b>. Say what the base case is. <b>Read the group first, and don't repeat an example someone has already posted.</b></p><p class="think"><b>Ideas to start you thinking (find your own!):</b> a family tree, two mirrors facing each other, replies to replies in comments, a branch of a tree, Russian dolls, a company's managers, a tournament bracket.</p></div>
+    <p>Post it in this format:</p>
+<pre data-code data-title="WhatsApp message">📍 Where: Comments with replies
+🔁 Smaller copy: every reply can have its own replies
+🛑 Base case: a comment with no replies
+🐍 Python:
+def count(comment):
+    total = 1
+    for reply in comment["replies"]:
+        total += count(reply)
+    return total</pre>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>What two parts does every recursive function need?</li>
+      <li>What is <code>RecursionError</code>, and what usually causes it?</li>
+      <li>Why is n² + 5n just O(n²)?</li>
+      <li>Why does recursive <code>total(n)</code> need O(n) extra space?</li>
+      <li>How does memoisation make Fibonacci fast, and what do we pay for it?</li>
+    </ul>
+    <h3>Submission checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-09">
+      <li><label><input type="checkbox">All 7 challenges solved</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Fibonacci tree drawn on paper</label></li>
+      <li><label><input type="checkbox">Code and output screenshot posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">My real-world recursion posted in the group (not a repeat)</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-09</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
+<template id="day-10">
+  <section class="band top">
+    <div class="wrap dayhead">
+      <div class="big">10</div>
+      <div>
+        <h1>Think Like an Interview Candidate</h1>
+        <p>Put all nine days together: understand, plan, code, test and explain.</p>
+        <ul class="goals">
+          <li>Follow the same steps for every new problem</li>
+          <li>Go from a slow answer to a fast one</li>
+          <li>Recognise the pattern hiding in a question</li>
+          <li>Explain your thinking out loud</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="links"><div class="scroll">
+    <a href="#p1">1 · Understand</a><a href="#p2">2 · Slow first</a><a href="#p3">3 · Make it fast</a><a href="#p4">4 · Patterns</a><a href="#p5">5 · Test &amp; debug</a><a href="#p6">6 · Explain</a><a href="#p7">7 · Final challenges</a><a href="#p8">8 · Finish</a>
+  </div></div>
+
+  <section class="part band" id="p1"><div class="read">
+    <span class="kicker">Part 1</span><h2>Understand before you code</h2>
+    <p class="sub">Most wrong answers begin with a misread question.</p>
+    <div class="call c-prob"><b>Problem</b><p>“Given a list of numbers, return the first number that repeats.” Looks easy. But for <code>[5, 3, 4, 3, 5]</code>, is the answer 3 or 5?</p></div>
+    <p>Both can be argued: 5 <b>appears</b> first, but 3 is the first to be <b>seen again</b>. You can't know without asking. We will use this problem all day, and our answer is <b>3</b>: the first number we meet for a second time.</p>
+    <h3>Four questions to ask every time</h3>
+    <div class="tbl"><table><tr><th>Ask about</th><th>Example question</th><th>For our problem</th></tr>
+      <tr><td><b>Input</b></td><td>What do I get? How big can it be?</td><td>a list of whole numbers, up to 1,00,000 of them</td></tr>
+      <tr><td><b>Output</b></td><td>What exactly do I return?</td><td>the number itself, not its position</td></tr>
+      <tr><td><b>Special cases</b></td><td>What if there's no answer?</td><td>return <code>None</code></td></tr>
+      <tr><td><b>Rules</b></td><td>Is it sorted? May I change the list?</td><td>not sorted; don't change it</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>Say the problem back in your own words, then work out one small example <b>by hand</b>. If you can't solve it on paper, you can't code it yet.</p></div>
+    <div class="call c-real"><b>Real world: a tailor</b><p>A good tailor measures first and asks about the sleeves, the collar and the occasion. Cutting the cloth comes last, because a wrong cut wastes everything.</p><p class="think"><b>Think:</b> A friend says “build me a website”. What are the first three things you would ask?</p></div>
+  </div></section>
+
+  <section class="part band" id="p2"><div class="read">
+    <span class="kicker">Part 2</span><h2>Start with the slow answer</h2>
+    <p class="sub">A working slow solution beats a clever broken one.</p>
+    <div class="call c-idea"><b>Key idea</b><p><b>Brute force</b> means trying everything in the simplest way. It proves you understand the problem, gives you correct answers to check against, and shows you <b>what to improve</b>.</p></div>
+<pre data-code data-predict>def first_repeat_slow(nums):
+    for i in range(len(nums)):
+        for j in range(i):              # everything before i
+            if nums[j] == nums[i]:
+                return nums[i]
+    return None
+
+print(first_repeat_slow([5, 3, 4, 3, 5]))    # 3
+print(first_repeat_slow([1, 2, 3]))          # None</pre>
+    <p>Time: a loop in a loop, <b>O(n²)</b>. Extra space: <b>O(1)</b>. For 1,00,000 numbers with no repeat, that is about 500 crore comparisons. Too slow, but <b>correct</b>.</p>
+    <div class="call c-warn"><b>Common mistake</b><p>Sitting silently for ten minutes looking for the perfect answer. Say: “The simple way is to check every pair, which is O(n²). Let me see if I can do better.” You already sound like someone who can solve it.</p></div>
+  </div></section>
+
+  <section class="part band" id="p3"><div class="read">
+    <span class="kicker">Part 3</span><h2>Find the bottleneck, then fix it</h2>
+    <p class="sub">What work are you doing again and again?</p>
+    <div class="call c-prob"><b>Problem</b><p>In the slow version, the inner loop keeps asking one question: “Have I seen this number before?” Which container answers that in O(1)?</p></div>
+<pre data-code data-predict>def first_repeat(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+
+print(first_repeat([5, 3, 4, 3, 5]))    # 3
+print(first_repeat([1, 2, 3]))          # None
+print(first_repeat([]))                 # None</pre>
+    <div class="tbl"><table><tr><th>Version</th><th>Time</th><th>Extra space</th></tr>
+      <tr><td>Every pair</td><td>O(n²)</td><td>O(1)</td></tr>
+      <tr><td>With a set</td><td>O(n)</td><td>O(n)</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>Find the <b>bottleneck</b>: the part that costs the most. Then ask which tool removes it. The usual answers are: remember things in a <b>set or dict</b>, <b>sort</b> first, use <b>two pointers</b>, or keep a <b>running value</b> instead of adding up again.</p></div>
+    <div class="call c-try"><b>Try it</b><p>Could we sort the list and look at neighbours? That is O(n log n). It would find <b>a</b> repeat, but would it find the <b>first</b> one? Try it with <code>[5, 3, 4, 3, 5]</code> and also <code>[5, 3, 5, 3]</code>.</p></div>
+  </div></section>
+
+  <section class="part band" id="p4"><div class="read">
+    <span class="kicker">Part 4</span><h2>Recognise the pattern</h2>
+    <p class="sub">New questions are often old ideas in new clothes.</p>
+    <div class="tbl"><table><tr><th>If the question says…</th><th>Think of…</th><th>From</th></tr>
+      <tr><td>“seen before”, “duplicate”, “is it there?”</td><td>set</td><td>Day 07</td></tr>
+      <tr><td>“how many of each”, “same letters”</td><td>dict or <code>Counter</code></td><td>Day 05, 07</td></tr>
+      <tr><td>“two numbers that add up to…”</td><td>dict of what you've seen</td><td>Day 07</td></tr>
+      <tr><td>“sorted list”, “find quickly”</td><td>binary search</td><td>Day 08</td></tr>
+      <tr><td>“palindrome”, “from both ends”</td><td>two pointers</td><td>Day 05</td></tr>
+      <tr><td>“sum from here to there”</td><td>prefix sums</td><td>Day 06</td></tr>
+      <tr><td>“matching pairs”, “most recent”, “undo”</td><td>stack</td><td>Day 08</td></tr>
+      <tr><td>“first come, first served”</td><td>queue (<code>deque</code>)</td><td>Day 08</td></tr>
+      <tr><td>“best so far”, “maximum profit”</td><td>one loop with a running value</td><td>Day 03</td></tr>
+      <tr><td>“1 to n”, “which one is missing”</td><td>a maths formula</td><td>Day 03</td></tr>
+      <tr><td>“smaller version of the same problem”</td><td>recursion, with memoisation</td><td>Day 09</td></tr>
+    </table></div>
+    <div class="call c-idea"><b>Key idea</b><p>The pattern is a <b>starting point</b>, not the answer. Always check it with a small example.</p></div>
+    <div class="call c-real"><b>Real world: a doctor</b><p>Fever with a rash suggests one group of illnesses; fever with a cough suggests another. Doctors don't memorise every patient. They recognise patterns, then test to be sure.</p><p class="think"><b>Think:</b> “Find the longest word that reads the same backwards.” Which row of the table fits?</p></div>
+  </div></section>
+
+  <section class="part band" id="p5"><div class="read">
+    <span class="kicker">Part 5</span><h2>Test it, then debug it</h2>
+    <p class="sub">Find your own bug before someone else does.</p>
+    <h3>Tests to try every time</h3>
+    <ul class="dots">
+      <li><b>Normal:</b> the example from the question</li>
+      <li><b>Empty:</b> <code>[]</code> or <code>""</code></li>
+      <li><b>One item:</b> <code>[7]</code></li>
+      <li><b>All the same:</b> <code>[4, 4, 4]</code></li>
+      <li><b>No answer:</b> nothing matches</li>
+      <li><b>Negative numbers and zero</b></li>
+    </ul>
+    <div class="call c-prob"><b>Find the bug</b><p>This should return the largest number. It works for <code>[3, 9, 2]</code>. Which test above breaks it?</p></div>
+<pre data-code data-predict>def largest(nums):
+    best = 0
+    for x in nums:
+        if x &gt; best:
+            best = x
+    return best
+
+print(largest([3, 9, 2]))       # 9
+print(largest([-5, -2, -8]))    # 0, but it should be -2!</pre>
+    <p>Starting at 0 is a hidden guess that some number is above 0. Start with <code>best = nums[0]</code> instead, and decide what to do for an empty list.</p>
+    <h3>How to debug</h3>
+    <ul class="dots">
+      <li><b>Read the error.</b> The last line says what went wrong; the line number says where.</li>
+      <li><b>Use the smallest input that fails.</b> Three items, not three hundred.</li>
+      <li><b>Dry run it</b> with a table (Day 03), or step through in Python Tutor.</li>
+      <li><b>Print the variables</b> inside the loop and look for the first wrong value.</li>
+      <li><b>Change one thing at a time,</b> then test again.</li>
+    </ul>
+    <div class="call c-idea"><b>Key idea</b><p>Put your tests in code with <code>assert</code>. It stays silent when the answer is right and stops with an <code>AssertionError</code> when it's wrong.</p></div>
+<pre data-code data-predict>def is_even(n):
+    return n % 2 == 0
+
+assert is_even(4) == True
+assert is_even(7) == False
+assert is_even(0) == True
+print("All tests passed")    # All tests passed</pre>
+  </div></section>
+
+  <section class="part band" id="p6"><div class="read">
+    <span class="kicker">Part 6</span><h2>Explain your thinking</h2>
+    <p class="sub">An interviewer can't see inside your head.</p>
+    <div class="call c-idea"><b>Key idea</b><p>Interviewers care about <b>how you think</b>, not only the final code. A clear explanation of a good attempt can do better than perfect code written in silence.</p></div>
+    <div class="tbl"><table><tr><th>Step</th><th>What you might say about our problem</th></tr>
+      <tr><td>1. Repeat it</td><td>“I get a list of numbers and return the first one I meet twice.”</td></tr>
+      <tr><td>2. Ask</td><td>“What should I return if nothing repeats?”</td></tr>
+      <tr><td>3. Example</td><td>“For 5, 3, 4, 3, 5, the answer is 3.”</td></tr>
+      <tr><td>4. Slow way</td><td>“I could compare every pair. That's O(n²).”</td></tr>
+      <tr><td>5. Better way</td><td>“The slow part is checking if I've seen a number. A set does that in O(1).”</td></tr>
+      <tr><td>6. Code</td><td>Say what each block does while you type it.</td></tr>
+      <tr><td>7. Test</td><td>“Let me try an empty list, and one with no repeats.”</td></tr>
+      <tr><td>8. Cost</td><td>“It's O(n) time and O(n) extra space.”</td></tr>
+    </table></div>
+    <h3>When you're stuck</h3>
+    <p>Say so, and keep thinking aloud: “I'm not sure yet. Let me try a smaller example.” Asking for a hint is fine. Going silent, or pretending to know, is worse.</p>
+    <div class="call c-try"><b>Try it with a friend (15 minutes)</b><p>One person is the interviewer and picks a problem from Part 7. The other solves it aloud. The interviewer only asks: “Why?”, “What if it's empty?” and “Can it be faster?” Then swap. No friend nearby? Record yourself on your phone and listen back.</p></div>
+    <div class="call c-real"><b>Real world: Google Maps</b><p>You trust a driver who says “I'm taking the bypass because the main road is blocked”. A silent driver taking a strange turn makes you nervous, even if the turn is right.</p></div>
+  </div></section>
+
+  <section class="part band" id="p7"><div class="read">
+    <span class="kicker">Part 7</span><h2>Final challenges</h2>
+    <p class="sub">8 well-known interview problems. You already have every tool you need.</p>
+    <div class="call c-try"><b>For every problem, do all of these</b><p><b>1.</b> Say it in your own words. <b>2.</b> List the edge cases. <b>3.</b> Solve it the simple way. <b>4.</b> Look for a faster way. <b>5.</b> Give the time and extra space. <b>6.</b> Test it with every value listed. <b>7.</b> Explain why it works. Try for at least 20 minutes before you open a hint or ask for help.</p><p>On a phone, use <b>▶ Run</b>, <a href="https://www.programiz.com/python-programming/online-compiler/">Programiz</a> or <a href="https://play.google.com/store/apps/details?id=ru.iiec.pydroid3">Pydroid 3</a> as before.</p></div>
+
+    <div class="ch"><span>1</span><div><h3>Two Sum <span class="lvl">★★☆</span></h3><p>Return the positions of the two numbers that add up to the target. You did this on Day 07: write it again <b>without looking</b>. Test with <code>[2, 7, 11, 15], 9</code> → <code>(0, 1)</code>, <code>[3, 3], 6</code> → <code>(0, 1)</code> and <code>[1, 2], 10</code> → <code>None</code>.</p>
+<pre data-code>def two_sum(nums, target):
+    # your code here
+
+print(two_sum([2, 7, 11, 15], 9))</pre></div></div>
+
+    <div class="ch"><span>2</span><div><h3>Contains Duplicate <span class="lvl">★☆☆</span></h3><p>Return True if any number appears more than once. Can you do it in one line? Then write a version that <b>stops early</b>. Test with <code>[1, 2, 3, 1]</code> → <code>True</code>, <code>[1, 2, 3]</code> → <code>False</code> and <code>[]</code> → <code>False</code>.</p>
+<pre data-code>def contains_duplicate(nums):
+    # your code here
+
+print(contains_duplicate([1, 2, 3, 1]))</pre></div></div>
+
+    <div class="ch"><span>3</span><div><h3>Missing Number <span class="lvl">★☆☆</span></h3><p>The list holds every number from 0 to n except one. Find it in O(n) time and <b>O(1)</b> extra space. Hint: Gauss, on Day 03. Test with <code>[3, 0, 1]</code> → <code>2</code>, <code>[0, 1]</code> → <code>2</code> and <code>[1]</code> → <code>0</code>.</p>
+<pre data-code>def missing_number(nums):
+    # your code here
+
+print(missing_number([3, 0, 1]))</pre></div></div>
+
+    <div class="ch"><span>4</span><div><h3>Valid Anagram <span class="lvl">★☆☆</span></h3><p>Do two words use exactly the same letters? Write it two ways, by sorting and by counting, and compare their Big O. Test with <code>"anagram", "nagaram"</code> → <code>True</code>, <code>"rat", "car"</code> → <code>False</code> and <code>"a", "aa"</code> → <code>False</code>.</p>
+<pre data-code>def valid_anagram(s, t):
+    # your code here
+
+print(valid_anagram("anagram", "nagaram"))</pre></div></div>
+
+    <div class="ch"><span>5</span><div><h3>Valid Palindrome <span class="lvl">★★☆</span></h3><p>Ignore capitals, spaces and punctuation. Use two pointers. Hint: <code>ch.isalnum()</code> is True for letters and digits. Test with <code>"A man, a plan, a canal: Panama"</code> → <code>True</code>, <code>"race a car"</code> → <code>False</code> and <code>" "</code> → <code>True</code>.</p>
+<pre data-code>def valid_palindrome(s):
+    # your code here
+
+print(valid_palindrome("A man, a plan, a canal: Panama"))</pre></div></div>
+
+    <div class="ch"><span>6</span><div><h3>Best Time to Buy and Sell Stock <span class="lvl">★★☆</span></h3><p>Each number is one day's price. Buy on one day and sell on a <b>later</b> day. Return the biggest profit, or 0 if you can't make one. Hint: walk through once and remember the lowest price so far. Test with <code>[7, 1, 5, 3, 6, 4]</code> → <code>5</code>, <code>[7, 6, 4, 3, 1]</code> → <code>0</code> and <code>[5]</code> → <code>0</code>.</p>
+<pre data-code>def max_profit(prices):
+    # your code here
+
+print(max_profit([7, 1, 5, 3, 6, 4]))</pre></div></div>
+
+    <div class="ch"><span>7</span><div><h3>Valid Parentheses <span class="lvl">★★☆</span></h3><p>Day 08's bracket problem, again <b>without looking</b>. This time, explain it aloud while you write. Test with <code>"()[]{}"</code> → <code>True</code>, <code>"([)]"</code> → <code>False</code>, <code>"]"</code> → <code>False</code> and <code>""</code> → <code>True</code>.</p>
+<pre data-code>def valid_parentheses(s):
+    # your code here
+
+print(valid_parentheses("()[]{}"))</pre></div></div>
+
+    <div class="ch"><span>8</span><div><h3>Maximum Subarray (stretch) <span class="lvl">★★★</span></h3><p>Find the largest sum of numbers that sit <b>next to each other</b>. Start with the O(n²) way. For O(n), ask at each number: “Is it better to continue the previous group, or start fresh from here?” Test with <code>[-2, 1, -3, 4, -1, 2, 1, -5, 4]</code> → <code>6</code> (from 4, -1, 2, 1), <code>[1]</code> → <code>1</code> and <code>[-3, -1, -2]</code> → <code>-1</code>.</p>
+<pre data-code>def max_subarray(nums):
+    # your code here
+
+print(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))</pre></div></div>
+  </div></section>
+
+  <section class="part band" id="p8"><div class="read">
+    <span class="kicker">Part 8</span><h2>Submit, look back, keep going</h2>
+    <p class="sub">You made it to Day 10.</p>
+    <h3>How to submit</h3>
+    <div class="tbl"><table><tr><th>Step</th><th>On a phone</th><th>On a laptop</th></tr>
+      <tr><td>1. Solve</td><td>▶ Run → Python Tutor, or Programiz</td><td>Any editor, or the same websites</td></tr>
+      <tr><td>2. Check</td><td colspan="2">Run every test value listed in the challenge, not just one</td></tr>
+      <tr><td>3. Send</td><td colspan="2">Post in the WhatsApp group: your <b>code as text</b>, a <b>screenshot of the output</b>, and one line with the <b>time and extra space</b></td></tr>
+      <tr><td>4. Label</td><td colspan="2">Start the message with <code>Day 10 · Q3 · Your name</code></td></tr>
+      <tr><td>5. GitHub</td><td>Optional</td><td>Push to a <code>day-10</code> folder in your repo</td></tr>
+    </table></div>
+
+    <h3>Group activity: explain one problem</h3>
+    <div class="call c-real"><b>Your mission</b><p>Choose <b>one</b> final challenge and send a <b>voice note of 1 to 2 minutes</b> explaining how you solved it, as if to an interviewer. Then listen to two other people's notes and reply with one thing each did well and one question. If someone solved your problem in a different way, compare the two.</p></div>
+    <p>Post this with your voice note:</p>
+<pre data-code data-title="WhatsApp message">🎤 Problem: Missing Number
+🐢 Slow way: check each number from 0 to n, O(n²)
+🚀 Better way: expected total minus actual total
+⏱️ Time: O(n)   📦 Extra space: O(1)
+⚠️ Edge case I tested: [0, 1], where the last number is missing</pre>
+
+    <h3>What you can do now</h3>
+    <div class="tbl"><table><tr><th>Day</th><th>You learned to…</th></tr>
+      <tr><td>01</td><td>see how data sits in memory</td></tr>
+      <tr><td>02</td><td>make decisions and find edge cases</td></tr>
+      <tr><td>03</td><td>repeat work and count steps</td></tr>
+      <tr><td>04</td><td>split problems into functions</td></tr>
+      <tr><td>05</td><td>work with text and two pointers</td></tr>
+      <tr><td>06</td><td>use lists well and copy them safely</td></tr>
+      <tr><td>07</td><td>look things up instantly with hashing</td></tr>
+      <tr><td>08</td><td>search, sort, stack and queue</td></tr>
+      <tr><td>09</td><td>use recursion and measure efficiency</td></tr>
+      <tr><td>10</td><td>solve and explain a problem from start to finish</td></tr>
+    </table></div>
+    <h3>What next?</h3>
+    <ul class="dots">
+      <li><b>One problem a day.</b> Start with the easy ones on <a href="https://leetcode.com/problemset/">LeetCode</a>. All 8 final challenges are there under the same names.</li>
+      <li><b>Redo, don't just read.</b> Solve a problem again a week later without looking.</li>
+      <li><b>Keep a mistakes list.</b> Write down each bug and what caused it.</li>
+      <li><b>Next topics:</b> linked lists, trees, graphs, then dynamic programming.</li>
+      <li><b>Use AI as a teacher.</b> Ask it for a hint or to explain your mistake, not for the finished answer.</li>
+    </ul>
+    <div class="call c-idea"><b>Remember</b><p>These 10 days didn't make you a master of DSA. They gave you the foundation to become one. <b>Don't just write code. Understand it. Question it. Analyse it. Optimise it.</b></p></div>
+
+    <h3>Quick review</h3>
+    <ul class="dots">
+      <li>What four things should you ask about before coding?</li>
+      <li>Why start with a brute-force answer?</li>
+      <li>What is a bottleneck, and how do you find it?</li>
+      <li>Which pattern fits “have I seen this before?”</li>
+      <li>Name five kinds of input you should always test.</li>
+    </ul>
+    <h3>Final checklist</h3>
+    <p class="sub" style="font-size:15px">Ticks are saved in your browser only.</p>
+    <ul class="check" data-save="day-10">
+      <li><label><input type="checkbox">Challenges 1 to 7 solved (8 is a stretch)</label></li>
+      <li><label><input type="checkbox">Time and extra space written for each one</label></li>
+      <li><label><input type="checkbox">Every test value in each challenge tried</label></li>
+      <li><label><input type="checkbox">Voice note posted in the WhatsApp group</label></li>
+      <li><label><input type="checkbox">Replied to two other people's explanations</label></li>
+      <li><label><input type="checkbox">(Laptop) Pushed to a <code>day-10</code> folder on GitHub</label></li>
+    </ul>
+  </div></section>
+</template>
+
 <script>
 {
   // ---- Course plan: edit this list to release a new day ----
@@ -2480,8 +3127,8 @@ print(tokens.popleft())    # next to the counter</pre>
     { id: 'day-06', title: 'Lists, Dynamic Arrays & Memory Management', topics: 'copies, prefix sums, zip/map/filter', ready: true },
     { id: 'day-07', title: 'Hashing, Dictionaries, Sets & Tuples', topics: 'hashing, Counter, defaultdict', ready: true },
     { id: 'day-08', title: 'Searching, Sorting, Stacks & Queues', topics: 'binary search, sorts, stack, queue', ready: true },
-    { id: 'day-09', title: 'Recursion, Complexity & Algorithmic Efficiency', topics: 'call stack, Big O, memoisation', ready: false },
-    { id: 'day-10', title: 'Think Like an Interview Candidate', topics: 'classic problems, explaining your approach', ready: false },
+    { id: 'day-09', title: 'Recursion, Complexity & Algorithmic Efficiency', topics: 'call stack, Big O, memoisation', ready: true },
+    { id: 'day-10', title: 'Think Like an Interview Candidate', topics: 'classic problems, explaining your approach', ready: true },
   ];
 
   const app = document.getElementById('app');

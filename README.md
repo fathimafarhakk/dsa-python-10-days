@@ -14,8 +14,8 @@ Phase 01 of the DSA Study Jam. One new day each class: read it, run every exampl
 | 06 | Lists, Dynamic Arrays & Memory Management | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-06) |
 | 07 | Hashing, Dictionaries, Sets & Tuples | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-07) |
 | 08 | Searching, Sorting, Stacks & Queues | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-08) |
-| 09 | Recursion, Complexity & Algorithmic Efficiency | Coming soon |
-| 10 | Think Like an Interview Candidate | Coming soon |
+| 09 | Recursion, Complexity & Algorithmic Efficiency | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-09) |
+| 10 | Think Like an Interview Candidate | [Open](https://fathimafarhakk.github.io/dsa-python-10-days/#day-10) |
 
 Full plan: [PLAN.md](PLAN.md)
 
